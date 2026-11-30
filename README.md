@@ -1,6 +1,6 @@
-# MDrop
+# Hydrogen
 
-MDrop is a local-first file Shelf for macOS 26. It uses AppKit for
+Hydrogen is a lightweight, local-first file Shelf for macOS 26. It uses AppKit for
 nonactivating floating panels and SwiftUI's native Liquid Glass APIs for the
 interface.
 
@@ -13,12 +13,12 @@ Extension. System sharing remains available from inside each Shelf.
 - Shake-to-create, global shortcuts, menu-bar drop target, and notch drop target
 - Nonactivating Shelves across Spaces, full-screen apps, and multiple displays
 - Files, folders, text, URLs, images, and asynchronous file promises
-- Compact, detail, command-bar, and docked Liquid Glass presentations
-- Selection, reordering, Quick Look, outbound dragging, recent and pinned Shelves
+- Compact, command-bar, and docked Liquid Glass presentations with Instant Actions
+- Stacked previews, Quick Look, outbound dragging, recent and pinned Shelves
 - Image resize/convert/compress/metadata removal/stitch/OCR/PDF actions
 - ZIP, copy, move, rename, path copy, clipboard, Trash, and system sharing
-- Services, App Intents/Shortcuts, file-open events, and `mdrop://` URLs
-- App-wide language selection and a compact native Settings page
+- Services, App Intents/Shortcuts, file-open events, and `hydrogen://` URLs
+- App-wide language selection and a Liquid Glass Settings window
 
 ## Build and run
 
@@ -32,8 +32,8 @@ Run the test suite:
 
 ```bash
 xcodebuild \
-  -project MDrop.xcodeproj \
-  -scheme MDrop \
+  -project Hydrogen.xcodeproj \
+  -scheme Hydrogen \
   -configuration Debug \
   -derivedDataPath DerivedData \
   CODE_SIGNING_ALLOWED=NO \
@@ -56,6 +56,11 @@ instructions for the unnotarized build.
 - `⌥⇧S`: select a Shelf
 - `⌘K`: Command Bar
 - Space: Quick Look
-- `mdrop://new`, `mdrop://clipboard`, `mdrop://last`, `mdrop://close-all`
+- `hydrogen://new`, `hydrogen://clipboard`, `hydrogen://last`, `hydrogen://close-all`
 
 Example Alfred and Raycast scripts are in `Integrations`.
+
+The app is branded as Hydrogen. Internal module names, the bundle identifier, and
+the existing Application Support folder retain their original identifiers so
+preferences, shelf history, and system permissions continue to work. Legacy
+`alto://` and `mdrop://` links remain supported.

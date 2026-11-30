@@ -212,7 +212,7 @@ struct ImageActionProcessor: Sendable {
         } else {
             directory = sourceURLs[0]
                 .deletingLastPathComponent()
-                .appending(path: "MDrop Output", directoryHint: .isDirectory)
+                .appending(path: "Hydrogen Output", directoryHint: .isDirectory)
         }
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         return directory

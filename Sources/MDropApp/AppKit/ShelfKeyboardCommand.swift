@@ -6,7 +6,6 @@ enum ShelfKeyboardCommand: Equatable {
     case close
     case dismiss
     case actionMenu
-    case toggleDetail
     case quickLook
     case delete
     case selectAll
@@ -28,8 +27,6 @@ enum ShelfKeyboardCommand: Equatable {
             switch keyCode {
             case UInt16(kVK_Escape):
                 return .dismiss
-            case UInt16(kVK_Tab):
-                return .toggleDetail
             case UInt16(kVK_Space):
                 return .quickLook
             case UInt16(kVK_Delete):
@@ -45,8 +42,6 @@ enum ShelfKeyboardCommand: Equatable {
             switch characters {
             case "\u{1b}":
                 return .dismiss
-            case "\t":
-                return .toggleDetail
             case " ":
                 return .quickLook
             case "\u{7f}":
@@ -101,7 +96,7 @@ enum ShelfKeyboardCommand: Equatable {
         switch self {
         case .commandBar, .close, .dismiss:
             true
-        case .actionMenu, .toggleDetail, .quickLook, .delete,
+        case .actionMenu, .quickLook, .delete,
              .selectAll, .copy, .paste:
             false
         }

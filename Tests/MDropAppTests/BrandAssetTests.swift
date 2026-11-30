@@ -5,7 +5,7 @@ import Testing
 
 @Suite("Brand assets")
 struct BrandAssetTests {
-    @Test("Info plist declares the Folded M app icon")
+    @Test("Info plist declares the Hydrogen app icon")
     func appIconDeclaration() throws {
         let root = repositoryRoot
         let data = try Data(
@@ -20,12 +20,19 @@ struct BrandAssetTests {
         )
 
         #expect(plist["CFBundleIconFile"] as? String == "AppIcon")
+        #expect(plist["CFBundleIconName"] as? String == "AppIcon")
     }
 
     @Test("Generated application and menu bar assets exist")
     func generatedAssetsExist() {
         let resources = repositoryRoot.appending(path: "Resources")
 
+        #expect(
+            FileManager.default.fileExists(
+                atPath:
+                    resources.appending(path: "Assets.car").path
+            )
+        )
         #expect(
             FileManager.default.fileExists(
                 atPath:
@@ -36,7 +43,7 @@ struct BrandAssetTests {
             FileManager.default.fileExists(
                 atPath:
                     resources
-                        .appending(path: "MDropMenuBarTemplate.png")
+                        .appending(path: "HydrogenMenuBarTemplate.png")
                         .path
             )
         )
@@ -45,7 +52,7 @@ struct BrandAssetTests {
     @Test("Menu bar template has a transparent background")
     func menuBarTemplateHasTransparentBackground() throws {
         let url = repositoryRoot
-            .appending(path: "Resources/MDropMenuBarTemplate.png")
+            .appending(path: "Resources/HydrogenMenuBarTemplate.png")
         guard let image = NSImage(contentsOf: url),
               let tiff = image.tiffRepresentation,
               let bitmap = NSBitmapImageRep(data: tiff)
@@ -65,6 +72,26 @@ struct BrandAssetTests {
 
         #expect(cornerAlpha == 0)
         #expect(visibleAlpha)
+    }
+
+    @Test("Info plist declares Hydrogen branding and legacy URL schemes")
+    func hydrogenIdentityAndSchemes() throws {
+        let root = repositoryRoot
+        let data = try Data(
+            contentsOf:
+                root.appending(path: "Config/Info.plist")
+        )
+        let plist = try #require(
+            PropertyListSerialization.propertyList(
+                from: data,
+                format: nil
+            ) as? [String: Any]
+        )
+        let urlTypes = try #require(plist["CFBundleURLTypes"] as? [[String: Any]])
+        let schemes = try #require(urlTypes.first?["CFBundleURLSchemes"] as? [String])
+
+        #expect(plist["CFBundleDisplayName"] as? String == "Hydrogen")
+        #expect(schemes == ["hydrogen", "alto", "mdrop"])
     }
 
     @Test("Menu bar image is marked as a system template")

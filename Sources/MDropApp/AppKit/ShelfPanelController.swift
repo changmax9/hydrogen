@@ -23,7 +23,9 @@ struct ShelfGrabberPresentation: Equatable {
 }
 
 final class ShelfWindowDragSurfaceView: NSView {
+    var allowsWindowDragging: () -> Bool = { true }
     var onHoverChanged: (Bool) -> Void = { _ in }
+    var onDraggingChanged: (Bool) -> Void = { _ in }
     var alwaysShowsHandleProvider: () -> Bool = { false }
     var handleColorProvider: () -> NSColor = { .secondaryLabelColor }
     private static let activePulseAnimationKey =
@@ -76,6 +78,10 @@ final class ShelfWindowDragSurfaceView: NSView {
     override func viewWillMove(toWindow newWindow: NSWindow?) {
         if newWindow == nil {
             isWindowActive = false
+            if isDraggingWindow {
+                isDraggingWindow = false
+                onDraggingChanged(false)
+            }
             stopHandleAnimations()
         }
         super.viewWillMove(toWindow: newWindow)
@@ -128,16 +134,17 @@ final class ShelfWindowDragSurfaceView: NSView {
     }
 
     override func mouseDown(with event: NSEvent) {
-        guard let window else { return }
+        guard allowsWindowDragging(), let window else { return }
         dragStartPointerLocation = NSEvent.mouseLocation
         dragStartWindowOrigin = window.frame.origin
         isDraggingWindow = true
+        onDraggingChanged(true)
         updateHandle(animated: true)
         CATransaction.flush()
     }
 
     override func mouseDragged(with event: NSEvent) {
-        guard let window,
+        guard allowsWindowDragging(), let window,
               let dragStartPointerLocation,
               let dragStartWindowOrigin
         else { return }
@@ -194,11 +201,13 @@ final class ShelfWindowDragSurfaceView: NSView {
         dragStartWindowOrigin = nil
         guard isDraggingWindow else { return }
         isDraggingWindow = false
+        onDraggingChanged(false)
         updateHandle(animated: true)
     }
 
     private func configureHandle() {
         wantsLayer = true
+        handleLayer.cornerCurve = .continuous
         handleLayer.cornerRadius =
             CGFloat(ShelfMotionProfile.reference.handleHeight) / 2
         handleLayer.opacity = 0
@@ -208,7 +217,7 @@ final class ShelfWindowDragSurfaceView: NSView {
 
     private func updateHandleColor() {
         handleLayer.backgroundColor = handleColorProvider()
-            .withAlphaComponent(0.55)
+            .withAlphaComponent(isDraggingWindow ? 0.72 : 0.52)
             .cgColor
     }
 
@@ -242,8 +251,9 @@ final class ShelfWindowDragSurfaceView: NSView {
                 )
             )
             CATransaction.setAnimationTimingFunction(
-                CAMediaTimingFunction(name: .easeOut)
+                CAMediaTimingFunction(controlPoints: 0.22, 1.0, 0.36, 1.0)
             )
+            updateHandleColor()
             handleLayer.bounds = CGRect(
                 x: 0,
                 y: 0,
@@ -370,16 +380,19 @@ final class ShelfPanelController {
     static let frameMorphTimingFunctionName:
         CAMediaTimingFunctionName = .easeInEaseOut
 
+    private struct InstantActionsAccessory {
+        let panel: ShelfPanel
+        let hostingView: NSHostingView<InstantActionsRailView>
+        let glassView: InstantActionGlassView
+    }
+
     let panel: ShelfPanel
     let store: ShelfStore
     private let onDrop: ([DropRepresentation]) -> Void
     private let onChange: () -> Void
     private let onClose: () -> Void
     private let hostingView: NSHostingView<ShelfView>
-    private let instantActionsGlassView = InstantActionGlassView(frame: .zero)
-    private let instantActionsPanel: ShelfPanel
-    private let instantActionsHostingView:
-        NSHostingView<InstantActionsRailView>
+    private var instantActionsAccessory: InstantActionsAccessory?
     private let dropContainer: ShelfDropContainerView
     private let dragSurface: ShelfWindowDragSurfaceView
     private let actionController = ShelfActionController()
@@ -388,24 +401,15 @@ final class ShelfPanelController {
     private var keyMonitor: Any?
     private var globalOutsideMouseMonitor: Any?
     private var localOutsideMouseMonitor: Any?
+    private var lastObservedReduceMotion: Bool
     private var panelObservers: [ShelfNotificationObservation] = []
     private var closeWorkItem: DispatchWorkItem?
     private var layoutTransitionRecoveryWorkItem: DispatchWorkItem?
     private var activeLayoutTransition: ActiveLayoutTransition?
-    private var compactFrameBeforeDetail: CGRect?
     private let emptySize = NSSize(
         width: CGFloat(ShelfMotionProfile.reference.emptyPanel.width),
         height: CGFloat(ShelfMotionProfile.reference.emptyPanel.height)
     )
-    private var detailSize: NSSize {
-        let metrics = ShelfDetailLayout.panelMetrics(
-            itemCount: store.shelf.items.count
-        )
-        return NSSize(
-            width: CGFloat(metrics.width),
-            height: CGFloat(metrics.height)
-        )
-    }
     private let dockedSize = NSSize(width: 92, height: 250)
     private let instantActionsSize = NSSize(
         width: CGFloat(ShelfInstantActionLayout.panel.width),
@@ -431,7 +435,6 @@ final class ShelfPanelController {
             for: shelf.presentationState,
             empty: emptySize,
             compact: Self.compactSize(itemCount: shelf.items.count),
-            detail: Self.detailSize(itemCount: shelf.items.count),
             docked: dockedSize
         )
         panel = ShelfPanel(
@@ -440,25 +443,12 @@ final class ShelfPanelController {
             backing: .buffered,
             defer: false
         )
-        instantActionsPanel = ShelfPanel(
-            contentRect: NSRect(
-                origin: .zero,
-                size: instantActionsSize
-            ),
-            styleMask: [.borderless, .nonactivatingPanel],
-            backing: .buffered,
-            defer: false
-        )
-        instantActionsHostingView = NSHostingView(
-            rootView: InstantActionsRailView(
-                store: store,
-                onAction: { _ in }
-            )
-        )
+        lastObservedReduceMotion =
+            AppPreferences.reduceMotion()
+            || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
 
         let view = ShelfView(
             store: store,
-            onToggleDetail: {},
             onLayoutFadeOutCompleted: { _ in },
             onLayoutTargetMounted: { _ in },
             onLayoutFadeInCompleted: { _ in },
@@ -477,8 +467,14 @@ final class ShelfPanelController {
         self.dropContainer = dropContainer
         let dragSurface = ShelfWindowDragSurfaceView()
         self.dragSurface = dragSurface
+        dragSurface.allowsWindowDragging = { [weak store] in
+            store?.isLayoutTransitioning == false
+        }
         dragSurface.onHoverChanged = { [weak store] hovering in
             store?.isPointerInsideShelf = hovering
+        }
+        dragSurface.onDraggingChanged = { [weak store] dragging in
+            store?.isDraggingWindow = dragging
         }
         dragSurface.alwaysShowsHandleProvider = { [weak store] in
             store?.shelf.alwaysShowsIndicator ?? false
@@ -524,9 +520,9 @@ final class ShelfPanelController {
         dragSurface.showsHandleProvider = { [weak store] in
             guard let store else { return false }
             switch store.shelf.presentationState {
-            case .empty, .compact, .instantActions:
+            case .empty, .compact, .instantActions, .detail:
                 return true
-            case .detail, .docked:
+            case .docked:
                 return false
             }
         }
@@ -547,7 +543,6 @@ final class ShelfPanelController {
             dragSurface.bottomAnchor.constraint(equalTo: dropContainer.bottomAnchor)
         ])
         panel.contentView = dropContainer
-        panel.appearance = nil
         panel.backgroundColor = .clear
         panel.isOpaque = false
         panel.hasShadow = false
@@ -559,48 +554,11 @@ final class ShelfPanelController {
         panel.isMovableByWindowBackground = false
         panel.acceptsMouseMovedEvents = true
         panel.animationBehavior = .none
-        instantActionsHostingView.frame = NSRect(
-            origin: .zero,
-            size: instantActionsSize
-        )
-        instantActionsHostingView.autoresizingMask = [.width, .height]
-        instantActionsHostingView.wantsLayer = true
-        instantActionsHostingView.layer?.backgroundColor =
-            NSColor.clear.cgColor
-        instantActionsHostingView.layer?.isOpaque = false
-        // The glass must be a real window-level sibling, not a representable
-        // rasterized inside the SwiftUI accessory hosting view.
-        let accessoryRoot = NSView(frame: NSRect(origin: .zero, size: instantActionsSize))
-        instantActionsGlassView.frame = NSRect(
-            x: 0, y: 0,
-            width: instantActionsSize.width,
-            height: ShelfInstantActionLayout.entryHitDiameter
-        )
-        instantActionsGlassView.autoresizingMask = [.width, .maxYMargin]
-        accessoryRoot.addSubview(instantActionsGlassView)
-        accessoryRoot.addSubview(instantActionsHostingView)
-        instantActionsPanel.contentView = accessoryRoot
-        instantActionsPanel.appearance = nil
-        instantActionsPanel.backgroundColor = .clear
-        instantActionsPanel.isOpaque = false
-        instantActionsPanel.hasShadow = false
-        instantActionsPanel.isFloatingPanel = true
-        instantActionsPanel.becomesKeyOnlyIfNeeded = true
-        instantActionsPanel.hidesOnDeactivate = false
-        instantActionsPanel.level = .floating
-        instantActionsPanel.collectionBehavior = [
-            .canJoinAllSpaces,
-            .fullScreenAuxiliary
-        ]
-        instantActionsPanel.isMovableByWindowBackground = false
-        instantActionsPanel.acceptsMouseMovedEvents = true
-        instantActionsPanel.animationBehavior = .none
-        instantActionsPanel.isReleasedWhenClosed = false
+        syncAppearance()
         position(at: location ?? NSEvent.mouseLocation)
 
         hostingView.rootView = ShelfView(
             store: store,
-            onToggleDetail: { [weak self] in self?.toggleDetail() },
             onLayoutFadeOutCompleted: { [weak self] transitionID in
                 self?.completeLayoutFadeOut(for: transitionID)
             },
@@ -626,22 +584,10 @@ final class ShelfPanelController {
             onChange: onChange,
             onClose: { [weak self] in self?.requestClose() }
         )
-        instantActionsHostingView.rootView = InstantActionsRailView(
-            store: store,
-            onAction: { [weak self] action in
-                self?.performInstantAction(action)
-            },
-            onGlassLayout: { [weak self] count, expanded, reduceMotion, reduceTransparency in
-                self?.instantActionsGlassView.isHidden = reduceTransparency
-                self?.instantActionsGlassView.update(
-                    count: count, expanded: expanded, reduceMotion: reduceMotion
-                )
-            }
-        )
         installPanelObservers()
         refreshCollectionBehavior()
         installKeyMonitor()
-        installOutsideMouseMonitor()
+        reconcileOutsideMouseMonitors()
     }
 
     func show() {
@@ -654,10 +600,10 @@ final class ShelfPanelController {
     func close() {
         closeWorkItem?.cancel()
         closeWorkItem = nil
+        quickLookController.close()
         layoutTransitionRecoveryWorkItem?.cancel()
         layoutTransitionRecoveryWorkItem = nil
         activeLayoutTransition = nil
-        compactFrameBeforeDetail = nil
         store.cancelLayoutTransition()
         removePanelObservers()
         dragSurface.setWindowActive(false, animated: false)
@@ -666,16 +612,10 @@ final class ShelfPanelController {
             NSEvent.removeMonitor(keyMonitor)
             self.keyMonitor = nil
         }
-        if let globalOutsideMouseMonitor {
-            NSEvent.removeMonitor(globalOutsideMouseMonitor)
-            self.globalOutsideMouseMonitor = nil
-        }
-        if let localOutsideMouseMonitor {
-            NSEvent.removeMonitor(localOutsideMouseMonitor)
-            self.localOutsideMouseMonitor = nil
-        }
+        removeOutsideMouseMonitors()
         hideInstantActionsPanel()
-        instantActionsPanel.close()
+        instantActionsAccessory?.panel.close()
+        instantActionsAccessory = nil
         panel.orderOut(nil)
         panel.close()
     }
@@ -683,7 +623,22 @@ final class ShelfPanelController {
     func refreshSize() {
         refreshCollectionBehavior()
         dragSurface.refreshMotionPreference()
-        guard activeLayoutTransition == nil else { return }
+        if activeLayoutTransition != nil {
+            guard store.shelf.items.isEmpty else { return }
+            // Keyboard deletion and asynchronous actions can empty the shelf
+            // while content hit testing is disabled. Invalidate the old morph
+            // before its completion or recovery restores a populated layout.
+            layoutTransitionRecoveryWorkItem?.cancel()
+            layoutTransitionRecoveryWorkItem = nil
+            activeLayoutTransition = nil
+            NSAnimationContext.runAnimationGroup { context in
+                context.duration = 0
+                panel.animator().setFrame(panel.frame, display: true)
+            }
+            store.cancelLayoutTransition()
+            store.shelf.presentationState = .empty
+            store.shelf.dockedEdge = nil
+        }
         let state = store.shelf.presentationState
         dropContainer.setGlassCornerRadius(
             ShelfChromeStyle.cornerRadius(for: state),
@@ -693,7 +648,6 @@ final class ShelfPanelController {
             for: state,
             empty: emptySize,
             compact: Self.compactSize(itemCount: store.shelf.items.count),
-            detail: detailSize,
             docked: dockedSize
         ))
         updateInstantActionsPanel(for: state)
@@ -703,38 +657,13 @@ final class ShelfPanelController {
         let behavior: NSWindow.CollectionBehavior = store.shelf.keepsInOwnSpace == true
             ? [.fullScreenAuxiliary]
             : [.canJoinAllSpaces, .fullScreenAuxiliary]
-        for window in [panel, instantActionsPanel] where window.collectionBehavior != behavior {
+        var windows: [NSWindow] = [panel]
+        if let accessoryPanel = instantActionsAccessory?.panel {
+            windows.append(accessoryPanel)
+        }
+        for window in windows where window.collectionBehavior != behavior {
             window.collectionBehavior = behavior
         }
-    }
-
-    private func toggleDetail() {
-        guard activeLayoutTransition == nil else { return }
-        let targetState: ShelfPresentationState =
-            store.shelf.presentationState == .detail ? .compact : .detail
-        let targetSize = Self.size(
-            for: targetState,
-            empty: emptySize,
-            compact: Self.compactSize(
-                itemCount: store.shelf.items.count
-            ),
-            detail: detailSize,
-            docked: dockedSize
-        )
-        if targetState == .detail {
-            compactFrameBeforeDetail = panel.frame
-        }
-        let targetFrame = detailTransitionTargetFrame(
-            to: targetState,
-            size: targetSize
-        )
-        let timing = detailTransitionTiming(to: targetState)
-        beginLayoutTransition(
-            to: targetState,
-            dockedEdge: nil,
-            targetFrame: targetFrame,
-            timing: timing
-        )
     }
 
     func beginLayoutTransition(
@@ -769,7 +698,7 @@ final class ShelfPanelController {
             dockedEdge: dockedEdge,
             targetFrame: targetFrame
         )
-        instantActionsPanel.ignoresMouseEvents = true
+        instantActionsAccessory?.panel.ignoresMouseEvents = true
         dropContainer.setGlassCornerRadius(
             ShelfChromeStyle.cornerRadius(for: targetState),
             duration: ShelfChromeStyle.surfaceMorphDuration(reduceMotion: reduceMotion)
@@ -834,9 +763,6 @@ final class ShelfPanelController {
         layoutTransitionRecoveryWorkItem?.cancel()
         layoutTransitionRecoveryWorkItem = nil
         activeLayoutTransition = nil
-        if transition.targetState != .detail {
-            compactFrameBeforeDetail = nil
-        }
         updateInstantActionsPanel(for: transition.targetState)
         onChange()
     }
@@ -876,9 +802,6 @@ final class ShelfPanelController {
         guard store.endLayoutTransition(for: transitionID) else { return }
         layoutTransitionRecoveryWorkItem = nil
         activeLayoutTransition = nil
-        if transition.targetState != .detail {
-            compactFrameBeforeDetail = nil
-        }
         updateInstantActionsPanel(for: transition.targetState)
         onChange()
     }
@@ -898,6 +821,7 @@ final class ShelfPanelController {
               !store.isClosing
         else { return }
         store.dismissInstantActions()
+        reconcileOutsideMouseMonitors()
         run(action)
     }
 
@@ -972,7 +896,7 @@ final class ShelfPanelController {
             [weak self] event in
             guard let self,
                   event.window === panel
-                    || event.window === instantActionsPanel
+                    || event.window === instantActionsAccessory?.panel
             else { return event }
             guard let command = ShelfKeyboardCommand.resolve(
                 characters: event.charactersIgnoringModifiers,
@@ -1000,13 +924,11 @@ final class ShelfPanelController {
                     isClickInsideShelfOrAccessory: true
                 ) {
                     store.dismissInstantActions()
+                    reconcileOutsideMouseMonitors()
                 }
                 return nil
             case .actionMenu:
                 presentActionMenu()
-                return nil
-            case .toggleDetail:
-                toggleDetail()
                 return nil
             case .quickLook:
                 quickLookSelectedItems()
@@ -1037,7 +959,26 @@ final class ShelfPanelController {
         }
     }
 
-    private func installOutsideMouseMonitor() {
+    static func needsOutsideMouseMonitor(
+        isInstantActionsPresented: Bool
+    ) -> Bool {
+        isInstantActionsPresented
+    }
+
+    private func reconcileOutsideMouseMonitors() {
+        if Self.needsOutsideMouseMonitor(
+            isInstantActionsPresented: store.isInstantActionsPresented
+        ) {
+            installOutsideMouseMonitorsIfNeeded()
+        } else {
+            removeOutsideMouseMonitors()
+        }
+    }
+
+    private func installOutsideMouseMonitorsIfNeeded() {
+        guard globalOutsideMouseMonitor == nil && localOutsideMouseMonitor == nil else {
+            return
+        }
         let mouseDownEvents: NSEvent.EventTypeMask = [
             .leftMouseDown,
             .rightMouseDown,
@@ -1059,9 +1000,20 @@ final class ShelfPanelController {
             handleMouseClick(
                 isClickInsideShelfOrAccessory:
                     event.window === panel
-                        || event.window === instantActionsPanel
+                        || event.window === instantActionsAccessory?.panel
             )
             return event
+        }
+    }
+
+    private func removeOutsideMouseMonitors() {
+        if let globalOutsideMouseMonitor {
+            NSEvent.removeMonitor(globalOutsideMouseMonitor)
+            self.globalOutsideMouseMonitor = nil
+        }
+        if let localOutsideMouseMonitor {
+            NSEvent.removeMonitor(localOutsideMouseMonitor)
+            self.localOutsideMouseMonitor = nil
         }
     }
 
@@ -1075,11 +1027,8 @@ final class ShelfPanelController {
                 isClickInsideShelfOrAccessory
         ) {
             store.dismissInstantActions()
+            reconcileOutsideMouseMonitors()
         }
-        collapseDetailAfterMouseClickIfNeeded(
-            isClickInsideCurrentPanel:
-                isClickInsideShelfOrAccessory
-        )
     }
 
     static func shouldDismissInstantActions(
@@ -1089,31 +1038,6 @@ final class ShelfPanelController {
     ) -> Bool {
         isPresented
             && (triggeredByEscape || !isClickInsideShelfOrAccessory)
-    }
-
-    private func collapseDetailAfterMouseClickIfNeeded(
-        isClickInsideCurrentPanel: Bool
-    ) {
-        guard !store.isCustomizationPresented else { return }
-        guard Self.shouldAutoCloseDetail(
-            state: store.shelf.presentationState,
-            isTransitioning: store.isLayoutTransitioning,
-            preferenceEnabled: AppPreferences.autoCloseDetail(),
-            isClickInsideCurrentPanel: isClickInsideCurrentPanel
-        ) else { return }
-        toggleDetail()
-    }
-
-    static func shouldAutoCloseDetail(
-        state: ShelfPresentationState,
-        isTransitioning: Bool,
-        preferenceEnabled: Bool,
-        isClickInsideCurrentPanel: Bool
-    ) -> Bool {
-        state == .detail
-            && !isTransitioning
-            && preferenceEnabled
-            && !isClickInsideCurrentPanel
     }
 
     private func installPanelObservers() {
@@ -1139,17 +1063,42 @@ final class ShelfPanelController {
             object: UserDefaults.standard,
             in: defaultCenter
         ) { [weak self] in
-            self?.dragSurface.refreshMotionPreference()
+            self?.refreshObservedPreferences()
         }
         observe(
             NSWorkspace.accessibilityDisplayOptionsDidChangeNotification,
             object: nil,
             in: workspaceCenter
         ) { [weak self] in
-            self?.dragSurface.refreshMotionPreference()
+            self?.refreshObservedPreferences()
         }
 
         dragSurface.setWindowActive(panel.isKeyWindow, animated: false)
+    }
+
+    private func refreshObservedPreferences() {
+        syncAppearance()
+        let currentReduceMotion = reduceMotion
+        if currentReduceMotion != lastObservedReduceMotion {
+            lastObservedReduceMotion = currentReduceMotion
+            dragSurface.refreshMotionPreference()
+        }
+    }
+
+    private func syncAppearance() {
+        let target: NSAppearance? = switch AppPreferences.appearanceMode() {
+        case .system: nil
+        case .light: NSAppearance(named: .aqua)
+        case .dark: NSAppearance(named: .darkAqua)
+        }
+        if panel.appearance?.name != target?.name {
+            panel.appearance = target
+        }
+        if let accessoryPanel = instantActionsAccessory?.panel,
+           accessoryPanel.appearance?.name != target?.name
+        {
+            accessoryPanel.appearance = target
+        }
     }
 
     private func observe(
@@ -1198,7 +1147,6 @@ final class ShelfPanelController {
                 compact: Self.compactSize(
                     itemCount: store.shelf.items.count
                 ),
-                detail: detailSize,
                 docked: dockedSize
             )
             beginLayoutTransition(
@@ -1287,36 +1235,86 @@ final class ShelfPanelController {
         return frame
     }
 
-    private func detailTransitionTargetFrame(
-        to targetState: ShelfPresentationState,
-        size: NSSize
-    ) -> CGRect {
-        let reservesInstantActionsSpace =
-            Self.showsInstantActionsPanel(
-                for: targetState,
-                hasItems: !store.shelf.items.isEmpty
-            )
-        if targetState == .compact,
-           let compactFrameBeforeDetail
-        {
-            return centeredFrame(
-                from: compactFrameBeforeDetail,
-                to: size,
-                reservingInstantActionsSpace:
-                    reservesInstantActionsSpace,
-                screenMargin: 20
-            )
+    private func ensureInstantActionsAccessory() -> InstantActionsAccessory {
+        if let accessory = instantActionsAccessory {
+            return accessory
         }
-        return centeredFrame(
-            to: size,
-            reservingInstantActionsSpace: reservesInstantActionsSpace,
-            screenMargin: 20
+        let accessoryPanel = ShelfPanel(
+            contentRect: NSRect(
+                origin: .zero,
+                size: instantActionsSize
+            ),
+            styleMask: [.borderless, .nonactivatingPanel],
+            backing: .buffered,
+            defer: false
         )
+        let glassView = InstantActionGlassView(frame: .zero)
+        let accessoryHostingView = NSHostingView(
+            rootView: InstantActionsRailView(
+                store: store,
+                onAction: { [weak self] action in
+                    self?.performInstantAction(action)
+                },
+                onGlassLayout: { [weak self] count, expanded, reduceMotion, reduceTransparency in
+                    guard let self else { return }
+                    self.instantActionsAccessory?.glassView.isHidden = reduceTransparency
+                    self.instantActionsAccessory?.glassView.update(
+                        count: count, expanded: expanded, reduceMotion: reduceMotion
+                    )
+                    self.reconcileOutsideMouseMonitors()
+                }
+            )
+        )
+        accessoryHostingView.frame = NSRect(
+            origin: .zero,
+            size: instantActionsSize
+        )
+        accessoryHostingView.autoresizingMask = [.width, .height]
+        accessoryHostingView.wantsLayer = true
+        accessoryHostingView.layer?.backgroundColor = NSColor.clear.cgColor
+        accessoryHostingView.layer?.isOpaque = false
+        // The glass must be a real window-level sibling, not a representable
+        // rasterized inside the SwiftUI accessory hosting view.
+        let accessoryRoot = NSView(frame: NSRect(origin: .zero, size: instantActionsSize))
+        glassView.frame = NSRect(
+            x: 0, y: 0,
+            width: instantActionsSize.width,
+            height: ShelfInstantActionLayout.entryHitDiameter
+        )
+        glassView.autoresizingMask = [.width, .maxYMargin]
+        accessoryRoot.addSubview(glassView)
+        accessoryRoot.addSubview(accessoryHostingView)
+        accessoryPanel.contentView = accessoryRoot
+        accessoryPanel.appearance = nil
+        accessoryPanel.backgroundColor = .clear
+        accessoryPanel.isOpaque = false
+        accessoryPanel.hasShadow = false
+        accessoryPanel.isFloatingPanel = true
+        accessoryPanel.becomesKeyOnlyIfNeeded = true
+        accessoryPanel.hidesOnDeactivate = false
+        accessoryPanel.level = .floating
+        accessoryPanel.collectionBehavior = store.shelf.keepsInOwnSpace == true
+            ? [.fullScreenAuxiliary]
+            : [.canJoinAllSpaces, .fullScreenAuxiliary]
+        accessoryPanel.isMovableByWindowBackground = false
+        accessoryPanel.acceptsMouseMovedEvents = true
+        accessoryPanel.animationBehavior = .none
+        accessoryPanel.isReleasedWhenClosed = false
+
+        let accessory = InstantActionsAccessory(
+            panel: accessoryPanel,
+            hostingView: accessoryHostingView,
+            glassView: glassView
+        )
+        instantActionsAccessory = accessory
+        syncAppearance()
+        return accessory
     }
 
     private func updateInstantActionsPanel(
         for state: ShelfPresentationState
     ) {
+        defer { reconcileOutsideMouseMonitors() }
         guard !store.isClosing,
               Self.showsInstantActionsPanel(
             for: state,
@@ -1328,37 +1326,42 @@ final class ShelfPanelController {
             return
         }
 
-        instantActionsPanel.setFrame(
+        let accessory = ensureInstantActionsAccessory()
+        accessory.panel.setFrame(
             Self.instantActionsFrame(below: panel.frame),
             display: true
         )
-        instantActionsPanel.ignoresMouseEvents = false
-        if instantActionsPanel.parent !== panel {
-            panel.addChildWindow(instantActionsPanel, ordered: .above)
+        accessory.panel.ignoresMouseEvents = false
+        if accessory.panel.parent !== panel {
+            panel.addChildWindow(accessory.panel, ordered: .above)
         }
-        instantActionsPanel.orderFrontRegardless()
+        accessory.panel.orderFrontRegardless()
     }
 
     private func hideInstantActionsPanel() {
         store.dismissInstantActions()
-        if instantActionsPanel.parent === panel {
-            panel.removeChildWindow(instantActionsPanel)
+        if let accessoryPanel = instantActionsAccessory?.panel {
+            if accessoryPanel.parent === panel {
+                panel.removeChildWindow(accessoryPanel)
+            }
+            accessoryPanel.orderOut(nil)
         }
-        instantActionsPanel.orderOut(nil)
+        reconcileOutsideMouseMonitors()
     }
 
     private func animateInstantActionsPanel(
         toShelfFrame shelfFrame: CGRect,
         duration: TimeInterval
     ) {
-        guard instantActionsPanel.isVisible else { return }
-        if instantActionsPanel.parent === panel {
-            panel.removeChildWindow(instantActionsPanel)
+        guard let accessoryPanel = instantActionsAccessory?.panel,
+              accessoryPanel.isVisible else { return }
+        if accessoryPanel.parent === panel {
+            panel.removeChildWindow(accessoryPanel)
         }
         let targetFrame = Self.instantActionsFrame(below: shelfFrame)
         guard duration > 0 else {
-            instantActionsPanel.setFrame(targetFrame, display: true)
-            instantActionsPanel.orderFrontRegardless()
+            accessoryPanel.setFrame(targetFrame, display: true)
+            accessoryPanel.orderFrontRegardless()
             return
         }
         NSAnimationContext.runAnimationGroup { context in
@@ -1366,12 +1369,12 @@ final class ShelfPanelController {
             context.timingFunction = CAMediaTimingFunction(
                 name: Self.frameMorphTimingFunctionName
             )
-            instantActionsPanel.animator().setFrame(
+            accessoryPanel.animator().setFrame(
                 targetFrame,
                 display: true
             )
         }
-        instantActionsPanel.orderFrontRegardless()
+        accessoryPanel.orderFrontRegardless()
     }
 
     private func animateFrame(
@@ -1414,20 +1417,6 @@ final class ShelfPanelController {
         ShelfLayoutTransitionTiming.resolve(
             profile: .reference,
             reduceMotion: reduceMotion
-        )
-    }
-
-    private func detailTransitionTiming(
-        to targetState: ShelfPresentationState
-    ) -> ShelfLayoutTransitionTiming {
-        let profile = ShelfMotionProfile.reference
-        let duration = targetState == .detail
-            ? profile.detailExpandDuration
-            : profile.frameMorphDuration
-        return ShelfLayoutTransitionTiming.resolve(
-            profile: profile,
-            reduceMotion: reduceMotion,
-            frameDuration: duration
         )
     }
 
@@ -1478,7 +1467,7 @@ final class ShelfPanelController {
     ) -> Bool {
         guard hasItems else { return false }
         return switch state {
-        case .compact, .detail, .instantActions:
+        case .compact, .instantActions, .detail:
             true
         case .empty, .docked:
             false
@@ -1489,28 +1478,20 @@ final class ShelfPanelController {
         for state: ShelfPresentationState,
         empty: NSSize,
         compact: NSSize,
-        detail: NSSize,
         docked: NSSize
     ) -> NSSize {
         switch state {
         case .empty:
             empty
-        case .detail:
-            detail
         case .docked:
             docked
-        case .compact, .instantActions:
+        case .compact, .instantActions, .detail:
             compact
         }
     }
 
     private static func compactSize(itemCount: Int) -> NSSize {
         let metrics = CompactShelfLayout.panelMetrics(itemCount: itemCount)
-        return NSSize(width: metrics.width, height: metrics.height)
-    }
-
-    private static func detailSize(itemCount: Int) -> NSSize {
-        let metrics = ShelfDetailLayout.panelMetrics(itemCount: itemCount)
         return NSSize(width: metrics.width, height: metrics.height)
     }
 
@@ -1521,11 +1502,9 @@ final class ShelfPanelController {
         switch state {
         case .empty:
             ShelfDragLayout.empty(panelSize: panelSize)
-        case .detail:
-            ShelfDragLayout.detail(panelSize: panelSize)
         case .docked:
             ShelfDragLayout.docked(panelSize: panelSize)
-        case .compact, .instantActions:
+        case .compact, .instantActions, .detail:
             ShelfDragLayout.compact(panelSize: panelSize)
         }
     }

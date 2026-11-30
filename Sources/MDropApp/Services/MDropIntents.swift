@@ -3,8 +3,8 @@ import Foundation
 import MDropCore
 
 struct NewShelfIntent: AppIntent {
-    static let title: LocalizedStringResource = "New MDrop Shelf"
-    static let description = IntentDescription("Creates an empty floating MDrop Shelf.")
+    static let title: LocalizedStringResource = "New Hydrogen Shelf"
+    static let description = IntentDescription("Creates an empty floating Hydrogen Shelf.")
     static var supportedModes: IntentModes { .foreground(.immediate) }
 
     func perform() async throws -> some IntentResult {
@@ -29,7 +29,7 @@ struct ClipboardShelfIntent: AppIntent {
 }
 
 struct AddFilesToShelfIntent: AppIntent {
-    static let title: LocalizedStringResource = "Add Files to MDrop"
+    static let title: LocalizedStringResource = "Add Files to Hydrogen"
     static let description = IntentDescription("Creates a Shelf containing the supplied files.")
     static var supportedModes: IntentModes { .foreground(.immediate) }
 
@@ -37,7 +37,7 @@ struct AddFilesToShelfIntent: AppIntent {
     var files: [IntentFile]
 
     static var parameterSummary: some ParameterSummary {
-        Summary("Add \(\.$files) to MDrop")
+        Summary("Add \(\.$files) to Hydrogen")
     }
 
     func perform() async throws -> some IntentResult {
@@ -52,7 +52,7 @@ struct AddFilesToShelfIntent: AppIntent {
 }
 
 struct OpenLastShelfIntent: AppIntent {
-    static let title: LocalizedStringResource = "Open Last MDrop Shelf"
+    static let title: LocalizedStringResource = "Open Last Hydrogen Shelf"
     static var supportedModes: IntentModes { .foreground(.immediate) }
 
     func perform() async throws -> some IntentResult {
@@ -64,7 +64,7 @@ struct OpenLastShelfIntent: AppIntent {
 }
 
 struct CloseAllShelvesIntent: AppIntent {
-    static let title: LocalizedStringResource = "Close All MDrop Shelves"
+    static let title: LocalizedStringResource = "Close All Hydrogen Shelves"
     static var supportedModes: IntentModes { .foreground(.immediate) }
 
     func perform() async throws -> some IntentResult {
@@ -76,7 +76,7 @@ struct CloseAllShelvesIntent: AppIntent {
 }
 
 struct GetVisibleShelfFilesIntent: AppIntent {
-    static let title: LocalizedStringResource = "Get Visible MDrop Files"
+    static let title: LocalizedStringResource = "Get Visible Hydrogen Files"
     static var supportedModes: IntentModes { .background }
 
     func perform() async throws -> some IntentResult & ReturnsValue<[IntentFile]> {

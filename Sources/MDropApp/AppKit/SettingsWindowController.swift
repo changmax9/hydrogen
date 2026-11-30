@@ -3,6 +3,8 @@ import SwiftUI
 
 @MainActor
 final class SettingsWindowController: NSWindowController {
+    private nonisolated(unsafe) var defaultsObserver: NSObjectProtocol?
+
     init(
         languageController: AppLanguageController = .shared
     ) {
@@ -50,10 +52,20 @@ final class SettingsWindowController: NSWindowController {
         window.titlebarAppearsTransparent = true
         window.titlebarSeparatorStyle = .none
         window.toolbarStyle = .unified
-        window.setFrameAutosaveName("MDrop.Settings.Dropover")
+        window.setFrameAutosaveName("Hydrogen.Settings.Glass")
 
         super.init(window: window)
         refreshLanguage()
+        syncAppearance()
+        defaultsObserver = NotificationCenter.default.addObserver(
+            forName: UserDefaults.didChangeNotification,
+            object: UserDefaults.standard,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                self?.syncAppearance()
+            }
+        }
     }
 
     @available(*, unavailable)
@@ -61,9 +73,16 @@ final class SettingsWindowController: NSWindowController {
         fatalError("init(coder:) is unavailable")
     }
 
+    deinit {
+        if let defaultsObserver {
+            NotificationCenter.default.removeObserver(defaultsObserver)
+        }
+    }
+
     func show() {
         guard let window else { return }
         refreshLanguage()
+        syncAppearance()
         if !window.isVisible {
             window.center()
         }
@@ -74,5 +93,17 @@ final class SettingsWindowController: NSWindowController {
 
     func refreshLanguage() {
         window?.title = AppLocalization.string("Settings")
+    }
+
+    private func syncAppearance() {
+        guard let window else { return }
+        let target: NSAppearance? = switch AppPreferences.appearanceMode() {
+        case .system: nil
+        case .light: NSAppearance(named: .aqua)
+        case .dark: NSAppearance(named: .darkAqua)
+        }
+        if window.appearance?.name != target?.name {
+            window.appearance = target
+        }
     }
 }

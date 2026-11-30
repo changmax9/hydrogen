@@ -2,9 +2,9 @@
 
 # Required parameters:
 # @raycast.schemaVersion 1
-# @raycast.title New MDrop Shelf
+# @raycast.title New Hydrogen Shelf
 # @raycast.mode silent
-# @raycast.packageName MDrop
+# @raycast.packageName Hydrogen
 # @raycast.icon 📥
 
-open "mdrop://new"
+open "hydrogen://new"

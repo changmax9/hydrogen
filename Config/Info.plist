@@ -5,12 +5,14 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>MDrop</string>
+	<string>Hydrogen</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
+	<key>CFBundleIconName</key>
 	<string>AppIcon</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
@@ -38,6 +40,8 @@
 			<string>com.maxchang.MDrop</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
+				<string>hydrogen</string>
+				<string>alto</string>
 				<string>mdrop</string>
 			</array>
 		</dict>
@@ -68,12 +72,12 @@
 			<key>NSMenuItem</key>
 			<dict>
 				<key>default</key>
-				<string>Add to MDrop Shelf</string>
+				<string>Add to Hydrogen Shelf</string>
 			</dict>
 			<key>NSMessage</key>
 			<string>addToShelf</string>
 			<key>NSPortName</key>
-			<string>MDrop</string>
+			<string>Hydrogen</string>
 			<key>NSRequiredContext</key>
 			<dict/>
 			<key>NSSendTypes</key>

@@ -3,18 +3,13 @@ import Foundation
 import MDropCore
 import Observation
 
-enum ShelfDetailViewMode: Hashable {
-    case grid
-    case list
-}
-
 @MainActor
 @Observable
 final class ShelfStore {
     var shelf: ShelfRecord
     var selectedItemIDs: Set<UUID> = []
-    var detailViewMode: ShelfDetailViewMode = .grid
     var isPointerInsideShelf = false
+    var isDraggingWindow = false
     var isCustomizationPresented = false
     var isReceivingDrop = false
     var targetedItemCount = 0
@@ -47,7 +42,14 @@ final class ShelfStore {
         dropReceipt = nil
     }
 
-    var isCommandBarPresented = false
+    var isCommandBarPresented = false {
+        didSet {
+            if isCommandBarPresented, !oldValue {
+                commandBarFocusRequestID = UUID()
+            }
+        }
+    }
+    private(set) var commandBarFocusRequestID = UUID()
     var commandQuery = ""
     var isInstantActionsPresented = false
     var instantActionPreviewTitle: String?
@@ -124,12 +126,11 @@ final class ShelfStore {
             ShelfMotionProfile.reference.layoutFadeDuration
     }
 
-    func append(_ items: [ShelfItemRecord]) {
-        let wasDetail = shelf.presentationState == .detail
+    @discardableResult
+    func append(_ items: [ShelfItemRecord]) -> Int {
+        let previousCount = shelf.items.count
         shelf.append(items)
-        if wasDetail, !shelf.items.isEmpty {
-            shelf.presentationState = .detail
-        }
+        return shelf.items.count - previousCount
     }
 
     func remove(_ ids: Set<UUID>) {

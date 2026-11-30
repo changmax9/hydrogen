@@ -2,9 +2,9 @@
 
 # Required parameters:
 # @raycast.schemaVersion 1
-# @raycast.title MDrop Clipboard Shelf
+# @raycast.title Hydrogen Clipboard Shelf
 # @raycast.mode silent
-# @raycast.packageName MDrop
+# @raycast.packageName Hydrogen
 # @raycast.icon 📋
 
-open "mdrop://clipboard"
+open "hydrogen://clipboard"

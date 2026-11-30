@@ -4,7 +4,7 @@ import Testing
 
 @Suite("Shelf panel frame geometry")
 struct ShelfPanelGeometryTests {
-    @Test("Detail morph preserves the panel center")
+    @Test("Centered resize preserves the panel center")
     func detailMorphPreservesCenter() {
         let current = CGRect(x: 100, y: 200, width: 198, height: 207)
 

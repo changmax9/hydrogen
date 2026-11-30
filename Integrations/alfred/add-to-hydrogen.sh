@@ -2,7 +2,7 @@
 set -euo pipefail
 
 if [[ "$#" -eq 0 ]]; then
-  open "mdrop://new"
+  open "hydrogen://new"
 else
-  open -a MDrop -- "$@"
+  open -a Hydrogen -- "$@"
 fi

@@ -129,6 +129,23 @@ import Testing
 
 @Suite("File action regressions")
 struct FileActionRegressionTests {
+    @Test("Copy Text Content decodes rich text rather than copying RTF markup")
+    func copyRichTextContent() async throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let source = directory.appending(path: "Notes.rtf")
+        let rtf = #"{\rtf1\ansi Hello \b world\b0\par Second line}"#
+        try Data(rtf.utf8).write(to: source)
+        let items = try DragIngestService(stagingDirectory: directory).ingest([.file(source)])
+
+        #expect(BuiltinActionCatalog.availableActions(for: items).contains(.copyText))
+        let result = try await BuiltinActionExecutor().run(
+            .copyText, request: ActionRequest(items: items)
+        )
+        #expect(result.clipboardText == "Hello world\nSecond line")
+    }
+
     @Test("Renaming to the existing name preserves the path and contents")
     func unchangedName() async throws {
         let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)

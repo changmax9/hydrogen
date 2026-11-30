@@ -101,4 +101,14 @@ final class ShelfRecordTests: XCTestCase {
             fileURL.standardizedFileURL
         )
     }
+
+    func testLegacyDetailArchiveNormalizesToCompact() throws {
+        let original = ShelfRecord(items: [.text("Legacy detail")], presentationState: .compact)
+        let encoded = try JSONEncoder().encode(original)
+        let legacyJSON = try XCTUnwrap(String(data: encoded, encoding: .utf8))
+            .replacingOccurrences(of: "\"compact\"", with: "\"detail\"")
+        let decoded = try JSONDecoder().decode(ShelfRecord.self, from: Data(legacyJSON.utf8))
+
+        XCTAssertEqual(decoded.presentationState, .compact)
+    }
 }

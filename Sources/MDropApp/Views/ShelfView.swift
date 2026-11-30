@@ -4,7 +4,6 @@ import SwiftUI
 
 struct ShelfView: View {
     @Bindable var store: ShelfStore
-    let onToggleDetail: () -> Void
     let onLayoutFadeOutCompleted: (UUID) -> Void
     let onLayoutTargetMounted: (UUID) -> Void
     let onLayoutFadeInCompleted: (UUID) -> Void
@@ -16,21 +15,43 @@ struct ShelfView: View {
     let onChange: () -> Void
     let onClose: () -> Void
     @Namespace private var glassNamespace
+    @Environment(\.colorScheme) private var systemColorScheme
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
     @AppStorage(AppPreferences.reduceMotionKey)
     private var reduceShelfMotion = false
+    @AppStorage(AppPreferences.appearanceModeKey)
+    private var appearanceModeRaw = HydrogenAppearance.system.rawValue
+    @AppStorage(AppPreferences.accentColorKey)
+    private var accentColorRaw = HydrogenAccent.hydrogen.rawValue
     @State private var languageController =
         AppLanguageController.shared
     @State private var hasStartedEntrance = false
-    @State private var surfaceScaleX: CGFloat = 0.985
-    @State private var surfaceScaleY: CGFloat = 0.985
+    @State private var surfaceScaleX: CGFloat = 0.94
+    @State private var surfaceScaleY: CGFloat = 0.94
+    @State private var surfaceOffsetY: CGFloat = 5
     @State private var surfaceOpacity: CGFloat = 0
     @State private var entranceContentOpacity: CGFloat = 1
     @State private var entranceContentScale: CGFloat = 1
     @State private var layoutContentOpacity: CGFloat = 1
     @State private var layoutAnimationGeneration = UUID()
+
+    private var appearanceMode: HydrogenAppearance {
+        HydrogenAppearance(rawValue: appearanceModeRaw) ?? .system
+    }
+
+    private var accentChoice: HydrogenAccent {
+        HydrogenAccent(rawValue: accentColorRaw) ?? .hydrogen
+    }
+
+    private var resolvedColorScheme: ColorScheme {
+        appearanceMode.preferredColorScheme ?? systemColorScheme
+    }
+
+    private var accent: Color {
+        accentChoice.color(for: resolvedColorScheme)
+    }
 
     var body: some View {
         GlassEffectContainer(spacing: 10) {
@@ -41,7 +62,7 @@ struct ShelfView: View {
                         width: transitionContentSize?.width,
                         height: transitionContentSize?.height
                     )
-                    .opacity(resolvedContentOpacity * (store.isReceivingDrop || store.isImporting ? 0.16 : 1))
+                    .opacity(resolvedContentOpacity * (store.isReceivingDrop || store.isImporting ? 0.14 : 1))
                     .animation(reduceMotion ? .easeOut(duration: 0.1) : .smooth(duration: 0.18), value: store.isReceivingDrop)
                     .animation(.easeOut(duration: 0.15), value: store.isImporting)
                     .scaleEffect(resolvedContentScale)
@@ -60,7 +81,7 @@ struct ShelfView: View {
             )
             .background {
                 if reduceTransparency {
-                    RoundedRectangle(cornerRadius: animatedCornerRadius)
+                    RoundedRectangle(cornerRadius: animatedCornerRadius, style: .continuous)
                         .fill(Color(nsColor: .windowBackgroundColor))
                 }
             }
@@ -86,6 +107,7 @@ struct ShelfView: View {
                 x: resolvedSurfaceScaleX,
                 y: resolvedSurfaceScaleY
             )
+            .offset(y: resolvedSurfaceOffsetY)
             .opacity(resolvedSurfaceOpacity)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -111,24 +133,39 @@ struct ShelfView: View {
         .animation(
             reduceMotion
                 ? .linear(duration: 0.01)
-                : .easeOut(duration: 0.12),
+                : .spring(duration: 0.22, bounce: 0.0),
             value: store.isReceivingDrop
         )
+        .animation(
+            reduceMotion
+                ? .linear(duration: 0.01)
+                : .spring(duration: 0.20, bounce: 0.0),
+            value: store.isDraggingWindow
+        )
         .overlay {
-            RoundedRectangle(
-                cornerRadius: animatedCornerRadius,
-                style: .continuous
-            )
-            .stroke(
-                .primary.opacity(
-                    ShelfChromeStyle.outerStrokeOpacity
-                ),
-                lineWidth: ShelfChromeStyle.outerStrokeWidth
-            )
+            ZStack {
+                let shape = RoundedRectangle(
+                    cornerRadius: animatedCornerRadius,
+                    style: .continuous
+                )
+                shape
+                    .stroke(
+                        .primary.opacity(
+                            ShelfChromeStyle.outerStrokeOpacity
+                        ),
+                        lineWidth: ShelfChromeStyle.outerStrokeWidth
+                    )
+
+                ShelfSpecularRim(
+                    shape: shape,
+                    intensity: store.isDraggingWindow ? 1.25 : 0.85
+                )
+            }
             .scaleEffect(
                 x: resolvedSurfaceScaleX,
                 y: resolvedSurfaceScaleY
             )
+            .offset(y: resolvedSurfaceOffsetY)
             .opacity(resolvedSurfaceOpacity)
             .allowsHitTesting(false)
         }
@@ -143,6 +180,7 @@ struct ShelfView: View {
                     x: resolvedSurfaceScaleX,
                     y: resolvedSurfaceScaleY
                 )
+                .offset(y: resolvedSurfaceOffsetY)
                 .opacity(resolvedSurfaceOpacity)
                 .allowsHitTesting(false)
             }
@@ -158,7 +196,7 @@ struct ShelfView: View {
             store.clearDropReceipt(id: receipt.id)
         }
         .alert(
-            "MDrop",
+            "Hydrogen",
             isPresented: Binding(
                 get: { store.errorMessage != nil },
                 set: { if !$0 { store.errorMessage = nil } }
@@ -176,7 +214,7 @@ struct ShelfView: View {
                         onAction: onAction
                     )
                     .transition(commandBarTransition)
-                    .padding(18)
+                    .padding(10)
                 }
             }
             .animation(
@@ -189,14 +227,16 @@ struct ShelfView: View {
                 if let progress = store.actionProgress {
                     HStack(spacing: 10) {
                         ProgressView(value: progress)
+                            .tint(accent)
                             .frame(width: 150)
                         if let cancel = store.cancelAction {
                             Button("Cancel", action: cancel)
                                 .buttonStyle(.glass)
                         }
                     }
-                    .padding(10)
-                    .glassEffect(.regular, in: .capsule)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 9)
+                    .modifier(ShelfGlassSurface(shape: Capsule(), interactive: false, rimTint: accent))
                     .padding(.bottom, 16)
                     .accessibilityLabel("Action progress")
                     .transition(progressHUDTransition)
@@ -207,6 +247,10 @@ struct ShelfView: View {
                 value: store.actionProgress != nil
             )
         }
+        .tint(accent)
+        .preferredColorScheme(appearanceMode.preferredColorScheme)
+        .environment(\.hydrogenAccent, accent)
+        .environment(\.hydrogenReduceMotion, reduceMotion)
         .environment(languageController)
         .environment(\.locale, languageController.locale)
     }
@@ -221,19 +265,7 @@ struct ShelfView: View {
                 onClose: onClose
             )
             .transition(
-                .opacity.combined(with: .scale(scale: 0.985))
-            )
-        case .detail:
-            ShelfDetailView(
-                store: store,
-                onCollapse: onToggleDetail,
-                onDock: onDock,
-                onQuickLook: onQuickLook,
-                onAddClipboard: onAddClipboard,
-                onRevealInFinder: onRevealInFinder,
-                onAction: onAction,
-                onChange: onChange,
-                onClose: onClose
+                .opacity.combined(with: .scale(scale: 0.96))
             )
         case .docked:
             DockedShelfView(
@@ -241,10 +273,9 @@ struct ShelfView: View {
                 onUndock: onDock,
                 onClose: onClose
             )
-        case .compact, .instantActions:
+        case .compact, .instantActions, .detail:
             CompactStackedShelfView(
                 store: store,
-                onExpand: onToggleDetail,
                 onDock: onDock,
                 onQuickLook: onQuickLook,
                 onAddClipboard: onAddClipboard,
@@ -254,7 +285,7 @@ struct ShelfView: View {
                 onClose: onClose
             )
             .transition(
-                .opacity.combined(with: .scale(scale: 0.985))
+                .opacity.combined(with: .scale(scale: 0.96))
             )
         }
     }
@@ -265,17 +296,30 @@ struct ShelfView: View {
             || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
     }
 
+    private var interactiveSurfaceScale: CGFloat {
+        guard !reduceMotion else { return 1 }
+        if store.isClosing { return 0.93 }
+        if store.isDraggingWindow { return 0.992 }
+        return 1
+    }
 
     private var resolvedSurfaceScaleX: CGFloat {
-        store.animatesInitialAppearance && !reduceMotion
+        let entrance = store.animatesInitialAppearance && !reduceMotion
             ? surfaceScaleX
             : 1
+        return entrance * interactiveSurfaceScale
     }
 
     private var resolvedSurfaceScaleY: CGFloat {
-        store.animatesInitialAppearance && !reduceMotion
+        let entrance = store.animatesInitialAppearance && !reduceMotion
             ? surfaceScaleY
             : 1
+        return entrance * interactiveSurfaceScale
+    }
+
+    private var resolvedSurfaceOffsetY: CGFloat {
+        guard store.animatesInitialAppearance && !reduceMotion else { return 0 }
+        return surfaceOffsetY
     }
 
     private var resolvedSurfaceOpacity: CGFloat {
@@ -333,7 +377,7 @@ struct ShelfView: View {
     private var overlayAnimation: Animation {
         reduceMotion
             ? .linear(duration: 0.10)
-            : .smooth(duration: 0.18)
+            : .spring(duration: 0.24, bounce: 0.14)
     }
 
     @MainActor
@@ -375,7 +419,7 @@ struct ShelfView: View {
     private var commandBarTransition: AnyTransition {
         reduceMotion
             ? .opacity
-            : .scale(scale: 0.985)
+            : .scale(scale: 0.94)
                 .combined(with: .opacity)
     }
 
@@ -394,6 +438,7 @@ struct ShelfView: View {
         guard store.animatesInitialAppearance else {
             surfaceScaleX = 1
             surfaceScaleY = 1
+            surfaceOffsetY = 0
             surfaceOpacity = 1
             entranceContentOpacity = 1
             entranceContentScale = 1
@@ -413,18 +458,20 @@ struct ShelfView: View {
             }
             surfaceScaleX = 1
             surfaceScaleY = 1
+            surfaceOffsetY = 0
             entranceContentScale = 1
             return
         }
 
         withAnimation(
-            .easeOut(
-                duration:
-                    ShelfMotionProfile.reference.appearanceDuration
+            .spring(
+                duration: ShelfMotionProfile.reference.appearanceDuration,
+                bounce: 0.0
             )
         ) {
             surfaceScaleX = 1
             surfaceScaleY = 1
+            surfaceOffsetY = 0
             surfaceOpacity = 1
             entranceContentOpacity = 1
             entranceContentScale = 1
@@ -434,35 +481,70 @@ struct ShelfView: View {
     private var glassCornerRadius: CGFloat {
         ShelfChromeStyle.cornerRadius(for: surfacePresentationState)
     }
-
 }
 
 private struct EmptyShelfView: View {
     @Bindable var store: ShelfStore
     let isReceivingDrop: Bool
     let onClose: () -> Void
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.hydrogenAccent) private var accent
+    @Environment(\.hydrogenReduceMotion) private var reduceMotion
 
     var body: some View {
+        let isHovered = showsChrome
+
         ZStack {
-            Text(
-                store.instantActionPreviewTitle
-                    ?? AppLocalization.string("Drop files here")
-            )
+            VStack(spacing: 11) {
+                ZStack {
+                    Circle()
+                        .fill(
+                            accent.opacity(
+                                isHovered
+                                    ? (colorScheme == .dark ? 0.20 : 0.13)
+                                    : (colorScheme == .dark ? 0.13 : 0.08)
+                            )
+                        )
+                        .frame(width: 44, height: 44)
+
+                    Image(systemName: "tray.and.arrow.down")
+                        .font(.system(size: 18, weight: .semibold))
+                        .symbolRenderingMode(.hierarchical)
+                        .foregroundStyle(accent)
+                }
+                .scaleEffect(isHovered && !reduceMotion ? 1.06 : 1)
+                .offset(y: isHovered && !reduceMotion ? -2.5 : 0)
+
+                Text(
+                    store.instantActionPreviewTitle
+                        ?? AppLocalization.string("Drop files here")
+                )
                 .font(
                     .system(
-                        size: ShelfMotionProfile.reference.emptyLabelPointSize,
-                        weight: .medium,
+                        size: 13.5,
+                        weight: .semibold,
                         design: .rounded
                     )
                 )
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.primary.opacity(isHovered ? 0.88 : 0.68))
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 18)
+            }
+            .allowsHitTesting(false)
+            .animation(
+                reduceMotion ? .easeOut(duration: 0.12) : .spring(duration: 0.28, bounce: 0.20),
+                value: isHovered
+            )
 
             emptyChrome
                 .opacity(showsChrome ? 1 : 0)
+                .scaleEffect(showsChrome || reduceMotion ? 1 : 0.84, anchor: .topLeading)
                 .allowsHitTesting(showsChrome)
                 .accessibilityHidden(!showsChrome)
                 .animation(
-                    .easeOut(duration: ShelfMotionProfile.reference.hoverChromeDuration),
+                    reduceMotion
+                        ? .easeOut(duration: ShelfMotionProfile.reference.hoverChromeDuration)
+                        : .spring(duration: 0.22, bounce: 0.12),
                     value: showsChrome
                 )
         }
@@ -474,7 +556,7 @@ private struct EmptyShelfView: View {
             )
         )
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Empty MDrop Shelf")
+        .accessibilityLabel("Empty Hydrogen Shelf")
     }
 
     private var emptyChrome: some View {
@@ -482,7 +564,7 @@ private struct EmptyShelfView: View {
             VStack {
                 HStack {
                     Button(action: onClose) {
-                        ShelfCircleControlLabel(systemName: "xmark")
+                        ShelfCircleControlLabel(systemName: "xmark", role: .close)
                     }
                     .buttonStyle(ShelfControlButtonStyle())
                     .help("Close Shelf")
@@ -504,694 +586,133 @@ private struct EmptyShelfView: View {
     }
 }
 
+enum ShelfControlRole {
+    case standard
+    case close
+    case accent
+}
+
 struct ShelfCircleControlLabel: View {
     let systemName: String
+    var role: ShelfControlRole = .standard
+    var iconRotationDegrees: Double = 0
     var externallyHovered: Bool? = nil
+    @State private var internalHovered = false
+    @Environment(\.hydrogenAccent) private var accent
     @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
     @AppStorage(AppPreferences.reduceMotionKey) private var reduceShelfMotion = false
 
+    private var isHovered: Bool {
+        externallyHovered ?? internalHovered
+    }
+
+    private var reduceMotion: Bool {
+        systemReduceMotion
+            || reduceShelfMotion
+            || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+    }
+
+    private var iconStyle: Color {
+        switch role {
+        case .standard:
+            .primary.opacity(isHovered ? 0.96 : 0.78)
+        case .close:
+            isHovered ? .primary : .primary.opacity(0.76)
+        case .accent:
+            isHovered ? accent : .primary.opacity(0.84)
+        }
+    }
+
     var body: some View {
         Image(systemName: systemName)
-            .font(.system(size: ShelfMotionProfile.reference.controlIconPointSize, weight: .medium))
-            .foregroundStyle(.primary.opacity(0.86))
+            .font(.system(size: ShelfMotionProfile.reference.controlIconPointSize, weight: .semibold))
+            .foregroundStyle(iconStyle)
+            .rotationEffect(.degrees(iconRotationDegrees))
+            .offset(y: systemName == "chevron.down" && iconRotationDegrees == 0 && isHovered && !reduceMotion ? 0.75 : 0)
+            .animation(
+                reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.78),
+                value: iconRotationDegrees
+            )
             .frame(
                 width: ShelfMotionProfile.reference.controlDiameter,
                 height: ShelfMotionProfile.reference.controlDiameter
             )
-            .modifier(ShelfGlassSurface(shape: Circle(), interactive: true))
+            .modifier(
+                ShelfGlassSurface(
+                    shape: Circle(),
+                    interactive: true,
+                    rimIntensity: isHovered ? 1.15 : 0.85,
+                    rimTint: role == .accent && isHovered ? accent : nil
+                )
+            )
             .contentShape(.circle)
-            .scaleEffect(externallyHovered == true && !systemReduceMotion && !reduceShelfMotion ? 1.025 : 1)
-            .animation(systemReduceMotion || reduceShelfMotion ? nil : .spring(response: 0.28, dampingFraction: 0.84), value: externallyHovered)
-    }
-}
-
-struct ShelfCircleMenu<Content: View>: View {
-    let systemName: String
-    let accessibilityLabel: String
-    private let content: Content
-    @State private var isHovering = false
-
-    init(
-        systemName: String,
-        accessibilityLabel: String,
-        @ViewBuilder content: () -> Content
-    ) {
-        self.systemName = systemName
-        self.accessibilityLabel = accessibilityLabel
-        self.content = content()
-    }
-
-    @State private var isPresented = false
-
-    var body: some View {
-        Button { isPresented.toggle() } label: {
-            ShelfCircleControlLabel(
-                systemName: systemName,
-                externallyHovered: isHovering || isPresented
+            .scaleEffect(externallyHovered == true && !reduceMotion ? 1.055 : 1)
+            .offset(y: externallyHovered == true && !reduceMotion ? -1.0 : 0)
+            .brightness(externallyHovered == true ? 0.04 : 0)
+            .animation(
+                reduceMotion ? nil : .spring(response: 0.24, dampingFraction: 0.74),
+                value: isHovered
             )
-        }
-        .buttonStyle(ShelfControlButtonStyle())
-        .onHover { isHovering = $0 }
-        .help(accessibilityLabel)
-        .accessibilityLabel(accessibilityLabel)
-        .popover(isPresented: $isPresented, arrowEdge: .bottom) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 2) {
-                    content
-                }
-                .padding(.horizontal, 4)
-                .padding(.vertical, 4)
-            }
-            .padding(10)
-            .scrollBounceBehavior(.basedOnSize)
-            .frame(
-                width: 296,
-                height: min(560, max(240, (NSScreen.main?.visibleFrame.height ?? 800) - 160))
-            )
-            .buttonStyle(ShelfPopoverRowStyle { isPresented = false })
-            .environment(\.shelfUsesActionPopover, true)
-            .onKeyPress(.escape) { isPresented = false; return .handled }
-        }
-    }
-}
-
-private struct ShelfDetailView: View {
-    @Bindable var store: ShelfStore
-    let onCollapse: () -> Void
-    let onDock: () -> Void
-    let onQuickLook: () -> Void
-    let onAddClipboard: () -> Void
-    let onRevealInFinder: ([URL]) -> Void
-    let onAction: (BuiltinActionID) -> Void
-    let onChange: () -> Void
-    let onClose: () -> Void
-    @State private var fileMetadata: [UUID: ShelfFileMetadata] = [:]
-    @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
-    @AppStorage(AppPreferences.reduceMotionKey)
-    private var reduceShelfMotion = false
-
-    var body: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 8) {
-                Button(action: onCollapse) {
-                    ShelfCircleControlLabel(
-                        systemName: "chevron.left"
-                    )
-                }
-                .buttonStyle(ShelfControlButtonStyle())
-                .help("Back to Compact Shelf")
-                .accessibilityLabel("Back to Compact Shelf")
-
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(detailTitle)
-                        .font(.system(size: 13, weight: .semibold))
-                    Text(sizeSummary)
-                        .font(.system(size: 10))
-                        .foregroundStyle(.secondary)
-                }
-                .lineLimit(1)
-
-                Spacer()
-
-                ShelfCustomizationButton(store: store, onChange: onChange)
-
-                ShelfDetailModePicker(selection: $store.detailViewMode)
-            }
-            .padding(
-                .horizontal,
-                CGFloat(ShelfDetailLayout.headerHorizontalInset)
-            )
-            .padding(
-                .top,
-                CGFloat(ShelfDetailLayout.headerTopInset)
-            )
-            .padding(.bottom, 6)
-
-            detailContent
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .contextMenu { detailActionsMenu }
-        .task(id: store.shelf.items) {
-            let items = store.shelf.items
-            let currentIDs = Set(items.map(\.id))
-            fileMetadata = fileMetadata.filter {
-                currentIDs.contains($0.key)
-            }
-            while !Task.isCancelled {
-                let loadedMetadata = await ShelfFileMetadataLoader.metadata(
-                    for: items
-                )
-                guard !Task.isCancelled else { return }
-                fileMetadata = loadedMetadata
-                do {
-                    try await Task.sleep(
-                        for: ShelfFileMetadataLoader.refreshInterval
-                    )
-                } catch {
-                    return
+            .onHover { hovering in
+                if externallyHovered == nil {
+                    internalHovered = hovering
                 }
             }
-        }
-    }
-
-    private var detailContent: some View {
-        let selectedDragItems = store.shelf.items.filter {
-            store.selectedItemIDs.contains($0.id)
-        }
-        return ZStack {
-            if store.detailViewMode == .grid {
-                ScrollView(.vertical) {
-                    LazyVGrid(
-                        columns: detailGridColumns,
-                        alignment: .leading,
-                        spacing: CGFloat(
-                            ShelfDetailLayout.gridRowSpacing
-                        )
-                    ) {
-                        ForEach(store.shelf.items) { item in
-                            detailGridItem(
-                                item,
-                                selectedDragItems: selectedDragItems
-                            )
-                        }
-
-                        revealInFinderTile
-                    }
-                    .padding(
-                        .horizontal,
-                        CGFloat(
-                            ShelfDetailLayout.contentHorizontalInset
-                        )
-                    )
-                    .padding(
-                        .vertical,
-                        CGFloat(ShelfDetailLayout.contentVerticalInset)
-                    )
-                }
-                .scrollIndicators(.hidden)
-                .transition(detailModeTransition)
-            } else {
-                ScrollView(.vertical) {
-                    LazyVStack(spacing: 0) {
-                        ForEach(store.shelf.items) { item in
-                            detailListItem(
-                                item,
-                                selectedDragItems: selectedDragItems
-                            )
-                        }
-                    }
-                    .padding(.top, 8)
-                    .padding(.bottom, 12)
-                }
-                .scrollIndicators(.hidden)
-                .transition(detailModeTransition)
-            }
-        }
-        .animation(detailModeAnimation, value: store.detailViewMode)
-    }
-
-    private var revealInFinderTile: some View {
-        Button(action: revealInFinder) {
-            VStack(spacing: 7) {
-                Image(systemName: "arrowshape.turn.up.right.circle")
-                    .font(
-                        .system(
-                            size: CGFloat(
-                                ShelfDetailLayout.revealSymbolPointSize
-                            ),
-                            weight: .light
-                        )
-                    )
-                Text("Reveal in Finder")
-                    .font(.system(size: 12))
-                    .multilineTextAlignment(.center)
-                    .lineLimit(2)
-            }
-            .foregroundStyle(.secondary)
-            .frame(
-                width: CGFloat(ShelfDetailLayout.gridTileWidth),
-                height: CGFloat(ShelfDetailLayout.gridTileHeight),
-                alignment: .center
-            )
-            .contentShape(.rect(cornerRadius: 10))
-        }
-        .buttonStyle(.plain)
-        .disabled(fileURLs.isEmpty)
-        .help("Reveal in Finder")
-    }
-
-    private var detailActionsMenu: some View {
-        Group {
-            ShelfMenuContent(
-                store: store,
-                onDock: onDock,
-                onQuickLook: onQuickLook,
-                onAddClipboard: onAddClipboard,
-                onRevealInFinder: onRevealInFinder,
-                onAction: onAction,
-                onChange: onChange
-            )
-            Divider()
-            Button("Close Shelf", systemImage: "xmark", role: .destructive) {
-                onClose()
-            }
-        }
-    }
-
-    private func detailGridItem(
-        _ item: ShelfItemRecord,
-        selectedDragItems: [ShelfItemRecord]
-    ) -> some View {
-        VStack(spacing: 2) {
-            ShelfThumbnailView(
-                item: item,
-                size: CGSize(
-                    width: CGFloat(
-                        ShelfDetailLayout.thumbnailMaximum.width
-                    ),
-                    height: CGFloat(
-                        ShelfDetailLayout.thumbnailMaximum.height
-                    )
-                )
-            )
-            Text(item.displayName)
-                .font(.system(size: 13))
-                .lineLimit(1)
-                .truncationMode(.middle)
-                .frame(width: CGFloat(ShelfDetailLayout.gridTileWidth))
-            Text(sizeSummary(for: item))
-                .font(.system(size: 10))
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-            if let secondaryMetadata = secondaryMetadata(for: item) {
-                Text(secondaryMetadata)
-                    .font(.system(size: 9))
-                    .foregroundStyle(.tertiary)
-                    .lineLimit(1)
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(.top, 4)
-        .frame(
-            width: CGFloat(ShelfDetailLayout.gridTileWidth),
-            height: CGFloat(ShelfDetailLayout.gridTileHeight),
-            alignment: .top
-        )
-        .background(
-            store.selectedItemIDs.contains(item.id)
-                ? Color.accentColor.opacity(
-                    ShelfChromeStyle.selectionOpacity
-                )
-                : .clear,
-            in: .rect(cornerRadius: 10)
-        )
-        .contentShape(.rect)
-        .overlay {
-            itemDragSource(item, selectedItems: selectedDragItems)
-        }
-        .contextMenu {
-            Button("Copy Path") {
-                if let url = item.fileURL {
-                    NSPasteboard.general.clearContents()
-                    NSPasteboard.general.setString(
-                        url.path,
-                        forType: .string
-                    )
-                }
-            }
-            Button("Remove", role: .destructive) {
-                store.remove([item.id])
-                onChange()
-            }
-        }
-    }
-
-    private func detailListItem(
-        _ item: ShelfItemRecord,
-        selectedDragItems: [ShelfItemRecord]
-    ) -> some View {
-        HStack(spacing: 10) {
-            ShelfThumbnailView(
-                item: item,
-                size: CGSize(width: 20, height: 28)
-            )
-            .frame(width: 28, height: 30)
-
-            Text(item.displayName)
-                .font(.system(size: 13))
-                .lineLimit(1)
-                .truncationMode(.middle)
-
-            Spacer(minLength: 12)
-
-            VStack(alignment: .trailing, spacing: 2) {
-                Text(sizeSummary(for: item))
-                    .font(.system(size: 11))
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                if let secondaryMetadata = secondaryMetadata(for: item) {
-                    Text(secondaryMetadata)
-                        .font(.system(size: 9))
-                        .foregroundStyle(.tertiary)
-                    .lineLimit(1)
-                }
-            }
-        }
-        .padding(.horizontal, 19)
-        .padding(.vertical, 6)
-        .background(
-            store.selectedItemIDs.contains(item.id)
-                ? Color.accentColor.opacity(
-                    ShelfChromeStyle.selectionOpacity
-                )
-                : .clear,
-            in: .rect(cornerRadius: 10)
-        )
-        .contentShape(.rect)
-        .overlay {
-            itemDragSource(item, selectedItems: selectedDragItems)
-        }
-        .contextMenu {
-            Button("Copy Path") {
-                if let url = item.fileURL {
-                    NSPasteboard.general.clearContents()
-                    NSPasteboard.general.setString(
-                        url.path,
-                        forType: .string
-                    )
-                }
-            }
-            Button("Remove", role: .destructive) {
-                store.remove([item.id])
-                onChange()
-            }
-        }
-    }
-
-    private func itemDragSource(
-        _ item: ShelfItemRecord,
-        selectedItems: [ShelfItemRecord]
-    ) -> some View {
-        ShelfItemsDragSourceView(
-            items: dragItems(startingWith: item, selectedItems: selectedItems),
-            onDraggingChanged: { _ in },
-            onDragCompleted: handleDragCompletion,
-            onClick: { modifiers in
-                store.toggleSelection(item.id, extending: modifiers.contains(.command))
-            },
-            onDoubleClick: {
-                if let url = item.fileURL { onRevealInFinder([url]) }
-            }
-        )
-        .accessibilityLabel(item.displayName)
-        .accessibilityAddTraits(store.selectedItemIDs.contains(item.id) ? .isSelected : [])
-    }
-
-    private var detailTitle: String {
-        let count = store.shelf.items.count
-        return count == 1
-            ? AppLocalization.string("1 Document")
-            : AppLocalization.format(
-                "%lld Documents",
-                Int64(count)
-            )
-    }
-
-    private var fileURLs: [URL] {
-        store.shelf.items.compactMap(\.fileURL)
-    }
-
-    private var detailGridColumns: [GridItem] {
-        Array(
-            repeating: GridItem(
-                .fixed(CGFloat(ShelfDetailLayout.gridTileWidth)),
-                spacing: CGFloat(ShelfDetailLayout.gridColumnSpacing),
-                alignment: .top
-            ),
-            count: ShelfDetailLayout.gridColumnCount
-        )
-    }
-
-    private var sizeSummary: String {
-        guard fileMetadata.count == store.shelf.items.count else {
-            return "—"
-        }
-        let totalByteCount = fileMetadata.values.reduce(Int64.zero) {
-            $0 + $1.byteCount
-        }
-        return totalByteCount.formatted(
-            .byteCount(style: .file).locale(AppLocalization.selectedLanguage.locale)
-        )
-    }
-
-    private func sizeSummary(for item: ShelfItemRecord) -> String {
-        guard let metadata = fileMetadata[item.id] else {
-            return "—"
-        }
-        return metadata.byteCount.formatted(
-            .byteCount(style: .file).locale(AppLocalization.selectedLanguage.locale)
-        )
-    }
-
-    private func secondaryMetadata(
-        for item: ShelfItemRecord
-    ) -> String? {
-        guard let pageCount = fileMetadata[item.id]?.pdfPageCount else {
-            return nil
-        }
-        return pageCount == 1
-            ? AppLocalization.string("1 page")
-            : AppLocalization.format(
-                "%lld pages",
-                Int64(pageCount)
-            )
-    }
-
-    private func dragItems(
-        startingWith item: ShelfItemRecord,
-        selectedItems: [ShelfItemRecord]
-    ) -> [ShelfItemRecord] {
-        store.selectedItemIDs.contains(item.id)
-            ? selectedItems
-            : [item]
-    }
-
-    private func handleDragCompletion(
-        _ completion: ShelfItemsDragCompletion
-    ) {
-        let action = ShelfItemsDragBehavior.completionAction(
-            shelfItemIDs: store.shelf.items.map(\.id),
-            completion: completion
-        )
-        switch action {
-        case .none:
-            break
-        case let .remove(itemIDs):
-            store.remove(itemIDs)
-            onChange()
-        case let .close(itemIDs):
-            store.remove(itemIDs)
-            onClose()
-        }
-    }
-
-    private func revealInFinder() {
-        onRevealInFinder(fileURLs)
-    }
-
-    private var reduceMotion: Bool {
-        reduceShelfMotion
-            || systemReduceMotion
-            || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
-    }
-
-    private var detailModeTransition: AnyTransition {
-        reduceMotion
-            ? .opacity
-            : .opacity.combined(with: .scale(scale: 0.985))
-    }
-
-    private var detailModeAnimation: Animation {
-        reduceMotion
-            ? .linear(duration: 0.10)
-            : .smooth(duration: 0.18)
-    }
-}
-
-private struct ShelfDetailModePicker: View {
-    @Binding var selection: ShelfDetailViewMode
-    @Environment(\.colorScheme) private var colorScheme
-    @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
-    @AppStorage(AppPreferences.reduceMotionKey)
-    private var reduceShelfMotion = false
-    @Namespace private var glassNamespace
-    @State private var hoveredMode: ShelfDetailViewMode?
-
-    var body: some View {
-        GlassEffectContainer(spacing: 0) {
-            HStack(spacing: 0) {
-                modeButton(.grid, systemName: "square.grid.2x2")
-                modeButton(.list, systemName: "list.bullet")
-            }
-            .frame(
-                width: CGFloat(ShelfDetailLayout.modePicker.width),
-                height: CGFloat(ShelfDetailLayout.modePicker.height)
-            )
-            .glassEffect(.regular, in: .capsule)
-            .clipShape(Capsule())
-        }
-        .frame(
-            width: CGFloat(ShelfDetailLayout.modePicker.width),
-            height: CGFloat(ShelfDetailLayout.modePicker.height)
-        )
-        .animation(selectionAnimation, value: selection)
-        .animation(hoverAnimation, value: hoveredMode)
-    }
-
-    private func modeButton(
-        _ mode: ShelfDetailViewMode,
-        systemName: String
-    ) -> some View {
-        Button {
-            selection = mode
-        } label: {
-            ZStack {
-                if hoveredMode == mode, selection != mode {
-                    Circle()
-                        .glassEffect(
-                            .regular
-                                .tint(hoveredSurfaceColor)
-                                .interactive(),
-                            in: .circle
-                        )
-                        .glassEffectID("mode-hover", in: glassNamespace)
-                        .padding(1)
-                }
-
-                if selection == mode {
-                    Circle()
-                        .glassEffect(
-                            .regular
-                                .tint(selectedSurfaceColor)
-                                .interactive(),
-                            in: .circle
-                        )
-                        .glassEffectID(
-                            "mode-selection",
-                            in: glassNamespace
-                        )
-                        .padding(1)
-                }
-
-                Image(systemName: systemName)
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundStyle(.primary.opacity(0.78))
-            }
-            .frame(
-                width: CGFloat(ShelfDetailLayout.modePicker.width / 2),
-                height: CGFloat(ShelfDetailLayout.modePicker.height)
-            )
-            .contentShape(.rect)
-        }
-        .buttonStyle(ShelfControlButtonStyle())
-        .accessibilityAddTraits(selection == mode ? .isSelected : [])
-        .onHover { hovering in
-            if hovering {
-                hoveredMode = mode
-            } else if hoveredMode == mode {
-                hoveredMode = nil
-            }
-        }
-        .help(
-            AppLocalization.string(
-                mode == .grid ? "Grid View" : "List View"
-            )
-        )
-        .accessibilityLabel(
-            AppLocalization.string(
-                mode == .grid ? "Grid View" : "List View"
-            )
-        )
-    }
-
-    private var selectedSurfaceColor: Color {
-        colorScheme == .dark
-            ? .white.opacity(0.09)
-            : .black.opacity(0.055)
-    }
-
-    private var hoveredSurfaceColor: Color {
-        colorScheme == .dark
-            ? .white.opacity(0.045)
-            : .black.opacity(0.025)
-    }
-
-    private var reduceMotion: Bool {
-        reduceShelfMotion
-            || systemReduceMotion
-            || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
-    }
-
-    private var selectionAnimation: Animation {
-        let motion = ShelfDetailModeMotion.reference
-        return reduceMotion
-            ? .easeOut(duration: motion.reducedMotionDuration)
-            : .spring(
-                response: motion.morphResponse,
-                dampingFraction: motion.morphDampingFraction
-            )
-    }
-
-    private var hoverAnimation: Animation {
-        let motion = ShelfDetailModeMotion.reference
-        return .easeOut(
-            duration:
-                reduceMotion
-                    ? motion.reducedMotionDuration
-                    : motion.hoverDuration
-        )
     }
 }
 
 private struct CommandBarView: View {
     @Bindable var store: ShelfStore
     let onAction: (BuiltinActionID) -> Void
-    @FocusState private var isFocused: Bool
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.hydrogenAccent) private var accent
 
     var body: some View {
-        VStack(spacing: 8) {
-            HStack {
+        let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
+
+        VStack(spacing: 0) {
+            HStack(spacing: 7) {
                 Image(systemName: "command")
-                TextField("Search actions", text: $store.commandQuery)
-                    .textFieldStyle(.plain)
-                    .focused($isFocused)
+                    .font(.system(size: 11.5, weight: .bold))
+                    .foregroundStyle(accent)
+
+                CommandBarSearchField(
+                    text: $store.commandQuery,
+                    focusRequestID: store.commandBarFocusRequestID,
+                    canRequestFocus: { store.isCommandBarPresented }
+                )
+                .frame(height: 20)
             }
-            .padding(11)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 9)
+
+            Divider()
+                .opacity(0.14)
 
             ScrollView {
-                LazyVStack(spacing: 4) {
+                LazyVStack(spacing: 3) {
                     ForEach(filteredActions, id: \.rawValue) { action in
-                        Button {
+                        CommandBarActionRow(action: action) {
                             onAction(action)
-                        } label: {
-                            HStack {
-                                Image(systemName: action.symbolName)
-                                    .frame(width: 22)
-                                Text(action.displayTitle)
-                                Spacer()
-                            }
-                            .padding(8)
-                            .contentShape(.rect)
                         }
-                        .buttonStyle(.plain)
                     }
                 }
+                .padding(6)
             }
+            .scrollIndicators(.hidden)
             .frame(maxHeight: 220)
         }
-        .padding(8)
         .frame(maxWidth: 330)
+        .background {
+            if reduceTransparency {
+                shape.fill(Color(nsColor: .windowBackgroundColor))
+            }
+        }
         .glassEffect(.regular, in: .rect(cornerRadius: 20))
+        .clipShape(shape)
+        .overlay {
+            ShelfSpecularRim(shape: shape, intensity: 0.95)
+        }
         .shadow(
             color: .black.opacity(
                 ShelfChromeStyle.commandBarShadowOpacity
@@ -1199,7 +720,6 @@ private struct CommandBarView: View {
             radius: ShelfChromeStyle.commandBarShadowRadius,
             y: ShelfChromeStyle.commandBarShadowY
         )
-        .onAppear { isFocused = true }
     }
 
     private var filteredActions: [BuiltinActionID] {
@@ -1212,10 +732,76 @@ private struct CommandBarView: View {
     }
 }
 
+private struct CommandBarActionRow: View {
+    let action: BuiltinActionID
+    let onSelect: () -> Void
+    @State private var isHovering = false
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.hydrogenAccent) private var accent
+    @Environment(\.hydrogenReduceMotion) private var reduceMotion
+
+    var body: some View {
+        Button(action: onSelect) {
+            HStack(spacing: 10) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 7, style: .continuous)
+                        .fill(
+                            isHovering
+                                ? accent.opacity(colorScheme == .dark ? 0.24 : 0.16)
+                                : Color.primary.opacity(colorScheme == .dark ? 0.07 : 0.05)
+                        )
+                        .frame(width: 24, height: 24)
+                    Image(systemName: action.symbolName)
+                        .font(.system(size: 11.5, weight: .semibold))
+                        .foregroundStyle(isHovering ? accent : .primary.opacity(0.80))
+                }
+
+                Text(action.displayTitle)
+                    .font(.system(size: 12.5, weight: isHovering ? .semibold : .medium, design: .rounded))
+                    .foregroundStyle(.primary)
+                    .lineLimit(1)
+
+                Spacer(minLength: 8)
+
+                Image(systemName: "arrow.right")
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(accent)
+                    .opacity(isHovering ? 0.9 : 0)
+                    .offset(x: isHovering || reduceMotion ? 0 : -4)
+            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 6)
+            .background {
+                let rowShape = RoundedRectangle(cornerRadius: 11, style: .continuous)
+                rowShape
+                    .fill(
+                        isHovering
+                            ? accent.opacity(colorScheme == .dark ? 0.16 : 0.11)
+                            : .clear
+                    )
+                    .overlay {
+                        if isHovering {
+                            rowShape.strokeBorder(accent.opacity(0.32), lineWidth: 0.75)
+                        }
+                    }
+            }
+            .contentShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+        }
+        .buttonStyle(ShelfControlButtonStyle(hoverScale: 1.012, pressedScale: 0.982, hoverLift: 0))
+        .onHover { hovering in
+            withAnimation(reduceMotion ? nil : .spring(response: 0.22, dampingFraction: 0.78)) {
+                isHovering = hovering
+            }
+        }
+    }
+}
+
 private struct DockedShelfView: View {
     @Bindable var store: ShelfStore
     let onUndock: () -> Void
     let onClose: () -> Void
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.hydrogenAccent) private var accent
 
     var body: some View {
         let dragItems = ShelfDragSelection.items(
@@ -1224,152 +810,93 @@ private struct DockedShelfView: View {
             initiatingItemID: store.shelf.items.first?.id,
             dragsEntireShelf: true
         )
+        let overflowCount = max(0, store.shelf.items.count - 3)
 
         VStack(spacing: 8) {
             Button(action: onUndock) {
-                Image(systemName: store.shelf.dockedEdge == .left ? "chevron.right" : "chevron.left")
+                ShelfCircleControlLabel(
+                    systemName: store.shelf.dockedEdge == .left ? "chevron.right" : "chevron.left",
+                    role: .accent
+                )
             }
-            .buttonStyle(.glass)
-            ForEach(Array(store.shelf.items.prefix(3))) { item in
-                ZStack {
-                    ShelfItemIcon(item: item, size: 46)
-                    ShelfItemsDragSourceView(
-                        items: dragItems,
-                        onDraggingChanged: { _ in }
-                    )
-                    .frame(width: 46, height: 46)
+            .buttonStyle(ShelfControlButtonStyle())
+            .help("Dock to Edge")
+            .accessibilityLabel("Dock to Edge")
+
+            VStack(spacing: 6) {
+                ForEach(Array(store.shelf.items.prefix(3))) { item in
+                    DockedShelfItemSlot(item: item, dragItems: dragItems)
                 }
-                .frame(width: 46, height: 46)
+
+                if overflowCount > 0 {
+                    Text(verbatim: "+\(overflowCount)")
+                        .font(.system(size: 10.5, weight: .bold, design: .rounded))
+                        .monospacedDigit()
+                        .foregroundStyle(accent)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 2.5)
+                        .background {
+                            Capsule(style: .continuous)
+                                .fill(accent.opacity(colorScheme == .dark ? 0.18 : 0.12))
+                                .overlay {
+                                    Capsule(style: .continuous)
+                                        .strokeBorder(accent.opacity(0.32), lineWidth: 0.65)
+                                }
+                        }
+                }
             }
-            Spacer()
+
+            Spacer(minLength: 0)
+
             Button(action: onClose) {
-                Image(systemName: "xmark")
+                ShelfCircleControlLabel(systemName: "xmark", role: .close)
             }
-            .buttonStyle(.glass)
+            .buttonStyle(ShelfControlButtonStyle())
+            .help("Close Shelf")
+            .accessibilityLabel("Close Shelf")
         }
-        .padding(11)
+        .padding(.vertical, 11)
+        .padding(.horizontal, 10)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 
-private struct ShelfItemRow: View {
+private struct DockedShelfItemSlot: View {
     let item: ShelfItemRecord
-    let isSelected: Bool
-    let onMoveBefore: (UUID) -> Void
-    let onDragStarted: () -> Void
+    let dragItems: [ShelfItemRecord]
+    @State private var isHovering = false
+    @Environment(\.hydrogenReduceMotion) private var reduceMotion
 
     var body: some View {
-        HStack(spacing: 10) {
-            ShelfItemIcon(item: item, size: 38)
-                .onDrag {
-                    onDragStarted()
-                    return makeItemProvider(for: item)
-                }
-            VStack(alignment: .leading, spacing: 2) {
-                Text(item.displayName)
-                    .lineLimit(1)
-                Text(itemDetail)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            Spacer()
-            Image(systemName: "line.3.horizontal")
-                .foregroundStyle(.tertiary)
-                .draggable(item.id.uuidString)
-                .accessibilityLabel(
-                    AppLocalization.format(
-                        "Reorder %@",
-                        item.displayName
-                    )
-                )
-        }
-        .padding(7)
-        .background(
-            isSelected
-                ? Color.accentColor.opacity(
-                    ShelfChromeStyle.reorderSelectionOpacity
-                )
-                : .clear,
-            in: .rect(cornerRadius: 11)
-        )
-        .dropDestination(for: String.self) { values, _ in
-            guard let value = values.first,
-                  let sourceID = UUID(uuidString: value) else {
-                return false
-            }
-            onMoveBefore(sourceID)
-            return true
-        }
-    }
-
-    private var itemDetail: String {
-        switch item.payload {
-        case .file:
-            guard let url = item.fileURL,
-                  FileManager.default.fileExists(atPath: url.path) else {
-                return AppLocalization.string("Missing source")
-            }
-            return url.pathExtension.uppercased()
-        case .text:
-            return AppLocalization.string("Text")
-        case .url:
-            return AppLocalization.string("Link")
-        }
-    }
-}
-
-private struct ShelfItemIcon: View {
-    let item: ShelfItemRecord
-    let size: CGFloat
-
-    var body: some View {
-        Image(nsImage: icon)
-            .resizable()
-            .aspectRatio(contentMode: .fit)
-            .frame(width: size, height: size)
+        ZStack {
+            ShelfThumbnailView(
+                item: item,
+                size: CGSize(width: 42, height: 42),
+                cornerRadius: 7
+            )
             .shadow(
                 color: .black.opacity(
-                    ShelfChromeStyle.itemIconShadowOpacity
+                    isHovering
+                        ? ShelfChromeStyle.cardHoverShadowOpacity
+                        : ShelfChromeStyle.itemIconShadowOpacity
                 ),
-                radius: ShelfChromeStyle.itemIconShadowRadius,
-                y: ShelfChromeStyle.itemIconShadowY
+                radius: isHovering ? 5 : ShelfChromeStyle.itemIconShadowRadius,
+                y: isHovering ? 2.5 : ShelfChromeStyle.itemIconShadowY
             )
-            .accessibilityLabel(item.displayName)
-    }
+            .scaleEffect(isHovering && !reduceMotion ? 1.07 : 1)
+            .offset(y: isHovering && !reduceMotion ? -1 : 0)
 
-    private var icon: NSImage {
-        switch item.payload {
-        case .file:
-            guard let url = item.fileURL else {
-                return NSImage(
-                    systemSymbolName: "exclamationmark.triangle",
-                    accessibilityDescription:
-                        AppLocalization.string("Missing source")
-                ) ?? NSImage()
-            }
-            return NSWorkspace.shared.icon(forFile: url.path)
-        case .text:
-            return NSImage(
-                systemSymbolName: "text.quote",
-                accessibilityDescription: nil
-            ) ?? NSImage()
-        case .url:
-            return NSImage(
-                systemSymbolName: "link",
-                accessibilityDescription: nil
-            ) ?? NSImage()
+            ShelfItemsDragSourceView(
+                items: dragItems,
+                onDraggingChanged: { _ in }
+            )
+            .frame(width: 44, height: 44)
         }
-    }
-}
-
-func makeItemProvider(for item: ShelfItemRecord) -> NSItemProvider {
-    switch item.payload {
-    case .file:
-        guard let url = item.fileURL else { return NSItemProvider() }
-        return NSItemProvider(contentsOf: url) ?? NSItemProvider()
-    case let .text(value):
-        return NSItemProvider(object: value as NSString)
-    case let .url(url):
-        return NSItemProvider(object: url as NSURL)
+        .frame(width: 44, height: 44)
+        .onHover { hovering in
+            withAnimation(reduceMotion ? nil : .spring(response: 0.24, dampingFraction: 0.74)) {
+                isHovering = hovering
+            }
+        }
     }
 }

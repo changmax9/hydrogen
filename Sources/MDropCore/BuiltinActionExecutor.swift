@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 
 public enum ActionExecutionError: LocalizedError, Sendable {
@@ -69,6 +70,16 @@ public struct BuiltinActionExecutor: Sendable {
                 return url.absoluteString
             case .file where item.containsText:
                 guard let url = item.fileURL else { return nil }
+                if url.pathExtension.lowercased() == "rtf" {
+                    let data = try Data(contentsOf: url)
+                    guard let text = NSAttributedString(
+                        rtf: data,
+                        documentAttributes: nil
+                    )?.string else {
+                        throw ActionExecutionError.noCompatibleItems
+                    }
+                    return text
+                }
                 return try String(contentsOf: url, encoding: .utf8)
             case .file:
                 return nil
@@ -166,7 +177,7 @@ public struct BuiltinActionExecutor: Sendable {
         }
 
         let staging = FileManager.default.temporaryDirectory
-            .appending(path: "MDrop-\(UUID().uuidString)", directoryHint: .isDirectory)
+            .appending(path: "Hydrogen-\(UUID().uuidString)", directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: staging, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: staging) }
 

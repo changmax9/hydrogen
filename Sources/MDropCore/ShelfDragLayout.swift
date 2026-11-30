@@ -26,8 +26,7 @@ public struct ShelfDragLayout: Equatable, Sendable {
                 width: 32,
                 height: 32
             ),
-            CGRect(x: 48, y: 45, width: 102, height: 118),
-            CGRect(x: panelSize.width / 2 - 54, y: 10, width: 108, height: 37)
+            CGRect(x: 48, y: 45, width: 102, height: 118)
         ])
     }
 
@@ -38,29 +37,6 @@ public struct ShelfDragLayout: Equatable, Sendable {
                 y: panelSize.height - 46,
                 width: 32,
                 height: 32
-            )
-        ])
-    }
-
-    public static func detail(panelSize: CGSize) -> Self {
-        Self(interactiveRegions: [
-            CGRect(
-                x: 8,
-                y: panelSize.height - 54,
-                width: 48,
-                height: 40
-            ),
-            CGRect(
-                x: panelSize.width - 120,
-                y: panelSize.height - 54,
-                width: 112,
-                height: 40
-            ),
-            CGRect(
-                x: 8,
-                y: 8,
-                width: panelSize.width - 16,
-                height: panelSize.height - 56
             )
         ])
     }

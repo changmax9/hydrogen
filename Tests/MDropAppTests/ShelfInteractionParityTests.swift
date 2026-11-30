@@ -7,7 +7,7 @@ import Testing
 @MainActor
 @Suite("Shelf interaction continuity")
 struct ShelfInteractionParityTests {
-    @Test("Expand and collapse finish without the recovery timer")
+    @Test("Dock and undock finish without the recovery timer")
     func layoutTransitionsFinishPromptly() async throws {
         _ = NSApplication.shared
         let controller = ShelfPanelController(
@@ -19,10 +19,16 @@ struct ShelfInteractionParityTests {
         controller.show()
         defer { controller.close() }
         try await Task.sleep(for: .milliseconds(80))
-        for state in [ShelfPresentationState.detail, .compact] {
+        for state in [ShelfPresentationState.docked, .compact] {
             controller.beginLayoutTransition(
-                to: state, dockedEdge: nil,
-                targetFrame: CGRect(x: 400, y: 300, width: state == .detail ? 400 : 198, height: 207),
+                to: state,
+                dockedEdge: state == .docked ? .left : nil,
+                targetFrame: CGRect(
+                    x: state == .docked ? 0 : 400,
+                    y: 300,
+                    width: state == .docked ? 92 : 198,
+                    height: state == .docked ? 250 : 207
+                ),
                 timing: .resolve(profile: .reference, reduceMotion: false)
             )
             // Recovery starts after 740 ms. A working mount/fade handshake
@@ -96,23 +102,20 @@ struct ShelfInteractionParityTests {
         }
     }
 
-    @Test("Detail mode and selection survive collapse and adding items")
-    func detailStateSurvivesLayoutChanges() {
+    @Test("Selection survives dock and undock transitions")
+    func selectionSurvivesLayoutChanges() {
         let first = ShelfItemRecord.text("First")
         let store = ShelfStore(shelf: ShelfRecord(items: [first]))
-        store.detailViewMode = .list
         store.selectedItemIDs = [first.id]
-        store.shelf.presentationState = .detail
         store.append([.text("Second")])
-        #expect(store.shelf.presentationState == .detail)
+        #expect(store.shelf.presentationState == .compact)
         #expect(store.selectedItemIDs == [first.id])
-        let collapse = store.beginLayoutTransition(to: .compact)
+        let dock = store.beginLayoutTransition(to: .docked)
+        store.shelf.presentationState = .docked
+        _ = store.endLayoutTransition(for: dock)
+        let undock = store.beginLayoutTransition(to: .compact)
         store.shelf.presentationState = .compact
-        _ = store.endLayoutTransition(for: collapse)
-        let expand = store.beginLayoutTransition(to: .detail)
-        store.shelf.presentationState = .detail
-        _ = store.endLayoutTransition(for: expand)
-        #expect(store.detailViewMode == .list)
+        _ = store.endLayoutTransition(for: undock)
         #expect(store.shelf.items.count == 2)
         store.remove(Set(store.shelf.items.map(\.id)))
         #expect(store.shelf.presentationState == .empty)
@@ -162,8 +165,8 @@ struct ShelfInteractionParityTests {
         #expect(view.hitTest(CGPoint(x: 250, y: 30)) == nil)
     }
 
-    @Test("Expanding preserves the live glass surface throughout the morph")
-    func glassStaysVisibleDuringExpansion() throws {
+    @Test("Docking preserves the live glass surface throughout the morph")
+    func glassStaysVisibleDuringDocking() throws {
         let controller = ShelfPanelController(
             shelf: ShelfRecord(items: [.text("Live glass")]),
             location: CGPoint(x: 500, y: 500),
@@ -175,8 +178,8 @@ struct ShelfInteractionParityTests {
             $0 as? NSHostingView<ShelfView>
         }.first)
         controller.beginLayoutTransition(
-            to: .detail, dockedEdge: nil,
-            targetFrame: CGRect(x: 400, y: 300, width: 400, height: 207),
+            to: .docked, dockedEdge: .left,
+            targetFrame: CGRect(x: 0, y: 300, width: 92, height: 250),
             timing: .resolve(profile: .reference, reduceMotion: false)
         )
         #expect(host.alphaValue == 1)

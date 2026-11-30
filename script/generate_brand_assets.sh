@@ -2,49 +2,33 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-MASTER="$ROOT_DIR/Resources/Brand/MDropMark.svg"
-MENU_MASTER="$ROOT_DIR/Resources/Brand/MDropMenuBarTemplate.svg"
+ICON_BUNDLE="$ROOT_DIR/Assets/AppIcon.icon"
+MENU_MASTER="$ROOT_DIR/Assets/Brand/HydrogenMenuBarTemplate.svg"
+ASSETS_CAR_OUTPUT="$ROOT_DIR/Resources/Assets.car"
 ICON_OUTPUT="$ROOT_DIR/Resources/AppIcon.icns"
-MENU_OUTPUT="$ROOT_DIR/Resources/MDropMenuBarTemplate.png"
-WORK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/mdrop-brand.XXXXXX")"
-ICONSET="$WORK_DIR/AppIcon.iconset"
-BASE_PNG="$WORK_DIR/AppIcon-1024.png"
+MENU_OUTPUT="$ROOT_DIR/Resources/HydrogenMenuBarTemplate.png"
+PREVIEW_OUTPUT="$ROOT_DIR/Assets/Brand/HydrogenIcon-preview.png"
+WORK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/hydrogen-brand.XXXXXX")"
 
 cleanup() {
   rm -rf "$WORK_DIR"
 }
 trap cleanup EXIT
 
-mkdir -p "$ICONSET"
-sips -s format png "$MASTER" --out "$BASE_PNG" >/dev/null
+xcrun actool \
+  --compile "$WORK_DIR" \
+  --platform macosx \
+  --minimum-deployment-target 26.0 \
+  --app-icon AppIcon \
+  --output-partial-info-plist "$WORK_DIR/icon-info.plist" \
+  "$ICON_BUNDLE" >/dev/null
 
-render_icon() {
-  local points="$1"
-  local scale="$2"
-  local pixels=$((points * scale))
-  local suffix=""
-  if [[ "$scale" -eq 2 ]]; then
-    suffix="@2x"
-  fi
-  sips \
-    --resampleHeightWidth "$pixels" "$pixels" \
-    "$BASE_PNG" \
-    --out "$ICONSET/icon_${points}x${points}${suffix}.png" \
-    >/dev/null
-}
+cp "$WORK_DIR/Assets.car" "$ASSETS_CAR_OUTPUT"
+cp "$WORK_DIR/AppIcon.icns" "$ICON_OUTPUT"
 
-render_icon 16 1
-render_icon 16 2
-render_icon 32 1
-render_icon 32 2
-render_icon 128 1
-render_icon 128 2
-render_icon 256 1
-render_icon 256 2
-render_icon 512 1
-render_icon 512 2
+# Export a 1024px preview outside Resources/ so it is never copied into the app bundle.
+sips -s format png "$ICON_OUTPUT" --out "$PREVIEW_OUTPUT" >/dev/null
 
-iconutil -c icns "$ICONSET" -o "$ICON_OUTPUT"
 sips \
   -s format png \
   --resampleHeightWidth 36 36 \
@@ -52,4 +36,8 @@ sips \
   --out "$MENU_OUTPUT" \
   >/dev/null
 
-printf '%s\n%s\n' "$ICON_OUTPUT" "$MENU_OUTPUT"
+printf '%s\n%s\n%s\n%s\n' \
+  "$ASSETS_CAR_OUTPUT" \
+  "$ICON_OUTPUT" \
+  "$MENU_OUTPUT" \
+  "$PREVIEW_OUTPUT"

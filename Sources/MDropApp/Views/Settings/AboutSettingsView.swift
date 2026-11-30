@@ -2,6 +2,7 @@ import AppKit
 import SwiftUI
 
 struct AboutSettingsView: View {
+    let accent: Color
     @State private var updateService = UpdateService.shared
 
     var body: some View {
@@ -9,72 +10,36 @@ struct AboutSettingsView: View {
             "About",
             subtitle: "Version information and software updates."
         ) {
-            SettingsCard {
+            SettingsGroup("Hydrogen", symbol: "info.circle") {
                 appIdentityRow
 
                 SettingsCardDivider()
 
-                SettingsCardRow(
-                    systemImage: "tag",
-                    title: "Version"
-                ) {
-                    Text(verbatim: shortVersion)
-                        .foregroundStyle(.secondary)
-                }
+                SettingsValueRow(title: "Version", value: shortVersion)
 
                 SettingsCardDivider()
 
-                SettingsCardRow(
-                    systemImage: "hammer",
-                    title: "Build"
-                ) {
-                    Text(verbatim: buildNumber)
-                        .foregroundStyle(.secondary)
-                }
+                SettingsValueRow(title: "Build", value: buildNumber)
             }
 
-            SettingsCard {
-                SettingsCardRow(
-                    systemImage: "arrow.triangle.2.circlepath",
-                    title: "Updates"
-                ) {
-                    Button("Check for Updates…") {
-                        updateService.checkForUpdates()
-                    }
-                    .buttonStyle(.glassProminent)
-                    .disabled(!updateService.canCheckForUpdates)
-                }
-            }
-
-            SettingsCard {
-                SettingsCardRow(
-                    systemImage: "exclamationmark.shield.fill",
-                    title: "Disclaimer",
-                    subtitle: "Please read before using MDrop."
-                )
-
-                SettingsCardDivider()
-
-                disclaimerRow(
-                    number: 1,
+            SettingsGroup("Disclaimer", symbol: "exclamationmark.shield") {
+                SettingsLegalNotice(
                     title: "Independent Project",
-                    body: "MDrop is an independent project and is not affiliated with, endorsed by, sponsored by, or officially associated with any company, organization, product, or service."
+                    text: "Hydrogen is an independent project and is not affiliated with, endorsed by, sponsored by, or officially associated with any company, organization, product, or service."
                 )
 
                 SettingsCardDivider()
 
-                disclaimerRow(
-                    number: 2,
+                SettingsLegalNotice(
                     title: "Learning & Knowledge Exchange Only",
-                    body: "MDrop is provided solely for learning, research, and knowledge-sharing purposes."
+                    text: "Hydrogen is provided solely for learning, research, and knowledge-sharing purposes."
                 )
 
                 SettingsCardDivider()
 
-                disclaimerRow(
-                    number: 3,
+                SettingsLegalNotice(
                     title: "Use at Your Own Risk",
-                    body: "MDrop is provided “as is.” You use it at your own risk. To the fullest extent permitted by law, the developer and contributors are not liable for data loss, file damage, indirect loss, disputes, or other consequences arising from its use."
+                    text: "Hydrogen is provided “as is.” You use it at your own risk. To the fullest extent permitted by law, the developer and contributors are not liable for data loss, file damage, indirect loss, disputes, or other consequences arising from its use."
                 )
             }
         }
@@ -83,58 +48,33 @@ struct AboutSettingsView: View {
         }
     }
 
-    private func disclaimerRow(
-        number: Int,
-        title: LocalizedStringKey,
-        body: LocalizedStringKey
-    ) -> some View {
-        HStack(alignment: .top, spacing: 13) {
-            Text(verbatim: String(number))
-                .font(.caption.weight(.bold))
-                .foregroundStyle(.tint)
-                .frame(width: 30, height: 30)
-                .background(
-                    Color.accentColor.opacity(0.12),
-                    in: .rect(cornerRadius: 8)
-                )
-                .accessibilityHidden(true)
-
-            VStack(alignment: .leading, spacing: 4) {
-                Text(title)
-                    .font(.body.weight(.medium))
-
-                Text(body)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .textSelection(.enabled)
-            }
-
-            Spacer(minLength: 0)
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
-        .frame(minHeight: SettingsLayout.cardRowMinimumHeight)
-        .accessibilityElement(children: .combine)
-    }
-
     private var appIdentityRow: some View {
         HStack(spacing: 14) {
             appIcon
 
             VStack(alignment: .leading, spacing: 2) {
-                Text("MDrop")
-                    .font(.body.weight(.semibold))
+                Text("Hydrogen")
+                    .font(.system(size: 14, weight: .bold, design: .rounded))
                 Text(verbatim: "\(shortVersion) (\(buildNumber))")
-                    .font(.caption)
+                    .font(.system(size: 11.5, weight: .semibold, design: .rounded))
+                    .monospacedDigit()
                     .foregroundStyle(.secondary)
             }
 
-            Spacer(minLength: 0)
+            Spacer(minLength: 12)
+
+            HydrogenLiquidActionButton(
+                title: "Check for Updates…",
+                symbol: "arrow.triangle.2.circlepath",
+                tint: accent.opacity(0.24),
+                compact: true
+            ) {
+                updateService.checkForUpdates()
+            }
+            .disabled(!updateService.canCheckForUpdates)
         }
         .padding(.horizontal, 16)
-        .padding(.vertical, 12)
-        .frame(minHeight: 68)
+        .padding(.vertical, 13)
     }
 
     @ViewBuilder
@@ -143,24 +83,24 @@ struct AboutSettingsView: View {
             Image(nsImage: image)
                 .resizable()
                 .scaledToFit()
-                .frame(width: 42, height: 42)
+                .frame(width: 44, height: 44)
         } else {
             Image(systemName: "square.stack.3d.up.fill")
                 .font(.system(size: 28, weight: .medium))
                 .symbolRenderingMode(.hierarchical)
-                .frame(width: 42, height: 42)
+                .frame(width: 44, height: 44)
         }
     }
 
     private var shortVersion: String {
         Bundle.main.object(
             forInfoDictionaryKey: "CFBundleShortVersionString"
-        ) as? String ?? "0.2.3"
+        ) as? String ?? "0.3.0"
     }
 
     private var buildNumber: String {
         Bundle.main.object(
             forInfoDictionaryKey: "CFBundleVersion"
-        ) as? String ?? "5"
+        ) as? String ?? "6"
     }
 }

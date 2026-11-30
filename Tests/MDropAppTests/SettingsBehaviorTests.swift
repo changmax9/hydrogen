@@ -20,7 +20,6 @@ struct SettingsBehaviorTests {
         #expect(AppPreferences.menuBarDropEnabled(in: defaults))
         #expect(AppPreferences.notchDropEnabled(in: defaults))
         #expect(!AppPreferences.activateNewShelves(in: defaults))
-        #expect(!AppPreferences.autoCloseDetail(in: defaults))
         #expect(!AppPreferences.alwaysCopyDraggedItems(in: defaults))
         #expect(!AppPreferences.reduceMotion(in: defaults))
 
@@ -43,10 +42,6 @@ struct SettingsBehaviorTests {
         )
         defaults.set(
             true,
-            forKey: AppPreferences.autoCloseDetailKey
-        )
-        defaults.set(
-            true,
             forKey: AppPreferences.alwaysCopyDraggedItemsKey
         )
         defaults.set(true, forKey: AppPreferences.reduceMotionKey)
@@ -56,7 +51,6 @@ struct SettingsBehaviorTests {
         #expect(!AppPreferences.menuBarDropEnabled(in: defaults))
         #expect(!AppPreferences.notchDropEnabled(in: defaults))
         #expect(AppPreferences.activateNewShelves(in: defaults))
-        #expect(AppPreferences.autoCloseDetail(in: defaults))
         #expect(AppPreferences.alwaysCopyDraggedItems(in: defaults))
         #expect(AppPreferences.reduceMotion(in: defaults))
     }
@@ -110,6 +104,43 @@ struct SettingsBehaviorTests {
         var expected = custom
         expected[1] = AppPreferences.defaultInstantActionIDs[1]
         #expect(AppPreferences.instantActionIDs(in: defaults) == expected)
+    }
+
+    @Test("Glass appearance preferences clamp blur and restore theme and accent defaults")
+    func glassAppearancePreferences() throws {
+        let (defaults, suiteName) = try makeDefaults()
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        #expect(AppPreferences.glassBlurStrength(in: defaults) == 1.0)
+        #expect(AppPreferences.appearanceMode(in: defaults) == .system)
+        #expect(AppPreferences.accentColor(in: defaults) == .hydrogen)
+
+        defaults.set(-0.5, forKey: AppPreferences.glassBlurStrengthKey)
+        #expect(AppPreferences.glassBlurStrength(in: defaults) == 0.0)
+
+        defaults.set(2.5, forKey: AppPreferences.glassBlurStrengthKey)
+        #expect(AppPreferences.glassBlurStrength(in: defaults) == 1.0)
+
+        defaults.set(Double.nan, forKey: AppPreferences.glassBlurStrengthKey)
+        #expect(AppPreferences.glassBlurStrength(in: defaults) == 0.0)
+
+        defaults.set(0.65, forKey: AppPreferences.glassBlurStrengthKey)
+        defaults.set(HydrogenAppearance.dark.rawValue, forKey: AppPreferences.appearanceModeKey)
+        defaults.set(HydrogenAccent.mint.rawValue, forKey: AppPreferences.accentColorKey)
+
+        #expect(AppPreferences.glassBlurStrength(in: defaults) == 0.65)
+        #expect(AppPreferences.appearanceMode(in: defaults) == .dark)
+        #expect(AppPreferences.accentColor(in: defaults) == .mint)
+    }
+
+    @Test("Lightweight monitor policies stay idle when features are inactive")
+    func lightweightMonitorPolicies() {
+        #expect(!ShakeMonitor.shouldMonitorDrags(shakeEnabled: false, notchDropEnabled: false))
+        #expect(ShakeMonitor.shouldMonitorDrags(shakeEnabled: true, notchDropEnabled: false))
+        #expect(ShakeMonitor.shouldMonitorDrags(shakeEnabled: false, notchDropEnabled: true))
+
+        #expect(!ShelfPanelController.needsOutsideMouseMonitor(isInstantActionsPresented: false))
+        #expect(ShelfPanelController.needsOutsideMouseMonitor(isInstantActionsPresented: true))
     }
 
     @Test("Launch at login reflects the actual service status")

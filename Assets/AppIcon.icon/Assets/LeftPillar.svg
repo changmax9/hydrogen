@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="hydrogen-ice" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#c2f6ff"/>
+      <stop offset="0.52" stop-color="#58c2ff"/>
+      <stop offset="1" stop-color="#2b92ff"/>
+    </linearGradient>
+  </defs>
+  <rect x="200" y="194" width="186" height="636" rx="70" ry="70" fill="url(#hydrogen-ice)" stroke="#6ad0ff" stroke-width="3"/>
+</svg>

@@ -2,11 +2,16 @@
 set -euo pipefail
 
 MODE="${1:-run}"
-APP_NAME="MDrop"
+APP_NAME="Hydrogen"
+XCODE_SCHEME="Hydrogen"
 BUNDLE_ID="com.maxchang.MDrop"
 MARKETING_VERSION="0.3.0"
 BUILD_NUMBER="6"
-CONFIGURATION="${MDROP_CONFIGURATION:-Debug}"
+if [[ "$MODE" == "--debug" || "$MODE" == "debug" ]]; then
+  CONFIGURATION="${MDROP_CONFIGURATION:-Debug}"
+else
+  CONFIGURATION="${MDROP_CONFIGURATION:-Release}"
+fi
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DIST_DIR="$ROOT_DIR/dist"
@@ -15,7 +20,9 @@ DERIVED_DATA="$ROOT_DIR/DerivedData"
 BUILD_APP="$DERIVED_DATA/Build/Products/$CONFIGURATION/$APP_NAME.app"
 APP_BINARY="$APP_BUNDLE/Contents/MacOS/$APP_NAME"
 
-pkill -x "$APP_NAME" >/dev/null 2>&1 || true
+if [[ "$MODE" != "--build-only" && "$MODE" != "build-only" ]]; then
+  pkill -x "$APP_NAME" >/dev/null 2>&1 || true
+fi
 
 stage_swiftpm_bundle() {
   local developer_root="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
@@ -69,17 +76,21 @@ stage_swiftpm_bundle() {
       "$ROOT_DIR/Resources/Localizable.xcstrings" \
       --output-directory "$APP_BUNDLE/Contents/Resources"
   fi
+  if [[ -f "$ROOT_DIR/Resources/Assets.car" ]]; then
+    cp "$ROOT_DIR/Resources/Assets.car" \
+      "$APP_BUNDLE/Contents/Resources/Assets.car"
+  fi
   cp "$ROOT_DIR/Resources/AppIcon.icns" \
     "$APP_BUNDLE/Contents/Resources/AppIcon.icns"
-  cp "$ROOT_DIR/Resources/MDropMenuBarTemplate.png" \
-    "$APP_BUNDLE/Contents/Resources/MDropMenuBarTemplate.png"
+  cp "$ROOT_DIR/Resources/HydrogenMenuBarTemplate.png" \
+    "$APP_BUNDLE/Contents/Resources/HydrogenMenuBarTemplate.png"
 }
 
 mkdir -p "$DIST_DIR"
 if xcodebuild -license check >/dev/null 2>&1; then
   xcodebuild \
-    -project "$ROOT_DIR/MDrop.xcodeproj" \
-    -scheme "$APP_NAME" \
+    -project "$ROOT_DIR/Hydrogen.xcodeproj" \
+    -scheme "$XCODE_SCHEME" \
     -configuration "$CONFIGURATION" \
     -derivedDataPath "$DERIVED_DATA" \
     CODE_SIGNING_ALLOWED=NO \
@@ -92,6 +103,13 @@ else
   stage_swiftpm_bundle
 fi
 
+if [[ "$CONFIGURATION" == "Release" ]]; then
+  /usr/bin/strip -S -x "$APP_BINARY" 2>/dev/null || true
+  if [[ -f "$APP_BUNDLE/Contents/Frameworks/MDropCore.framework/Versions/A/MDropCore" ]]; then
+    /usr/bin/strip -S -x "$APP_BUNDLE/Contents/Frameworks/MDropCore.framework/Versions/A/MDropCore" 2>/dev/null || true
+  fi
+fi
+
 find "$APP_BUNDLE/Contents" -type d -name '*.framework' -print0 |
   while IFS= read -r -d '' framework; do
     codesign --force --deep --sign - "$framework"
@@ -99,7 +117,7 @@ find "$APP_BUNDLE/Contents" -type d -name '*.framework' -print0 |
 codesign \
   --force \
   --sign - \
-  --requirements "$ROOT_DIR/Config/MDrop.requirements" \
+  --requirements "$ROOT_DIR/Config/Hydrogen.requirements" \
   "$APP_BUNDLE"
 codesign --verify --deep --strict "$APP_BUNDLE"
 LSREGISTER="/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"

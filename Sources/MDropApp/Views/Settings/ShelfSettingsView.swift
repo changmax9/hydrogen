@@ -10,52 +10,62 @@ struct ShelfActivationSettingsView: View {
     var body: some View {
         SettingsPage(
             "Shelf Activation",
-            subtitle: "Choose how MDrop creates shelves while you drag."
+            subtitle: "Choose how Hydrogen creates shelves while you drag."
         ) {
-            SettingsCard {
+            SettingsGroup("Drag & Gestures", symbol: "cursorarrow.motionlines") {
                 SettingsCardRow(
-                    systemImage: "cursorarrow.motionlines",
                     title: "Activate with shake gesture",
                     subtitle: "Shake cursor while dragging."
                 ) {
-                    Toggle("", isOn: $shakeEnabled)
-                        .labelsHidden()
+                    HydrogenLiquidToggle(
+                        isOn: $shakeEnabled,
+                        label: "Activate with shake gesture"
+                    )
                 }
 
                 SettingsCardDivider()
 
-                SettingsCardRow(
-                    systemImage: "dial.medium",
-                    title: "Sensitivity"
-                ) {
-                    Slider(value: $shakeSensitivity, in: 0...1)
-                        .frame(width: 128)
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack {
+                        Text("Sensitivity")
+                            .font(.system(size: 12.5, weight: .bold, design: .rounded))
+                        Spacer()
+                        Text(shakeSensitivity, format: .percent.precision(.fractionLength(0)))
+                            .font(.system(size: 12, design: .monospaced))
+                            .monospacedDigit()
+                            .foregroundStyle(.secondary)
+                    }
+                    Slider(value: $shakeSensitivity, in: 0...1, step: 0.05)
                         .disabled(!shakeEnabled)
                         .accessibilityLabel(Text("Sensitivity"))
+                        .accessibilityValue(
+                            shakeSensitivity.formatted(.percent.precision(.fractionLength(0)))
+                        )
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 12)
+                .opacity(shakeEnabled ? 1 : 0.5)
+
+                SettingsCardDivider()
+
+                SettingsCardRow(title: "Drop to menu bar") {
+                    HydrogenLiquidToggle(
+                        isOn: $menuBarDropEnabled,
+                        label: "Drop to menu bar"
+                    )
                 }
 
                 SettingsCardDivider()
 
-                SettingsCardRow(
-                    systemImage: "menubar.rectangle",
-                    title: "Drop to menu bar"
-                ) {
-                    Toggle("", isOn: $menuBarDropEnabled)
-                        .labelsHidden()
-                }
-
-                SettingsCardDivider()
-
-                SettingsCardRow(
-                    systemImage: "macbook",
-                    title: "Drop to MacBook notch"
-                ) {
-                    Toggle("", isOn: $notchDropEnabled)
-                        .labelsHidden()
+                SettingsCardRow(title: "Drop to MacBook notch") {
+                    HydrogenLiquidToggle(
+                        isOn: $notchDropEnabled,
+                        label: "Drop to MacBook notch"
+                    )
                 }
             }
 
-            SettingsCard {
+            SettingsGroup("Keyboard Shortcuts", symbol: "command") {
                 shortcutRow(
                     title: "New Shelf",
                     symbol: "plus.rectangle.on.rectangle",
@@ -109,74 +119,72 @@ struct ShelfActivationSettingsView: View {
 
 struct ShelfInteractionSettingsView: View {
     @Binding var activateNewShelves: Bool
-    @Binding var autoCloseDetail: Bool
     @Binding var alwaysCopyDraggedItems: Bool
     @Binding var reduceShelfMotion: Bool
     @Binding var instantActionSlot1: String
     @Binding var instantActionSlot2: String
     @Binding var instantActionSlot3: String
     @Binding var instantActionSlot4: String
+    let accent: Color
 
     var body: some View {
         SettingsPage(
             "Shelf Interaction",
             subtitle: "Control how shelves move and respond while you work."
         ) {
-            SettingsCard {
+            SettingsGroup("Behavior & Motion", symbol: "rectangle.and.hand.point.up.left") {
                 SettingsCardRow(
-                    systemImage: "keyboard",
                     title: "Activate new shelves",
                     subtitle: "Allow shelf keyboard shortcuts immediately"
                 ) {
-                    Toggle("", isOn: $activateNewShelves)
-                        .labelsHidden()
+                    HydrogenLiquidToggle(
+                        isOn: $activateNewShelves,
+                        label: "Activate new shelves"
+                    )
                 }
 
                 SettingsCardDivider()
 
                 SettingsCardRow(
-                    systemImage: "rectangle.compress.vertical",
-                    title: "Automatically close detail view",
-                    subtitle: "Collapse after clicking elsewhere"
-                ) {
-                    Toggle("", isOn: $autoCloseDetail)
-                        .labelsHidden()
-                }
-
-                SettingsCardDivider()
-
-                SettingsCardRow(
-                    systemImage: "doc.on.doc",
                     title: "Always copy items when dragging out",
                     subtitle: "Hold modifiers no longer changes the operation"
                 ) {
-                    Toggle("", isOn: $alwaysCopyDraggedItems)
-                        .labelsHidden()
+                    HydrogenLiquidToggle(
+                        isOn: $alwaysCopyDraggedItems,
+                        label: "Always copy items when dragging out"
+                    )
                 }
 
                 SettingsCardDivider()
 
                 SettingsCardRow(
-                    systemImage: "figure.walk.motion",
-                    title: "Reduce MDrop motion",
+                    title: "Reduce Hydrogen motion",
                     subtitle: "Motion"
                 ) {
-                    Toggle("", isOn: $reduceShelfMotion)
-                        .labelsHidden()
+                    HydrogenLiquidToggle(
+                        isOn: $reduceShelfMotion,
+                        label: "Reduce Hydrogen motion"
+                    )
                 }
             }
 
-            SettingsCard {
-                SettingsCardRow(
-                    systemImage: "bolt.fill",
-                    title: "Instant Actions",
-                    subtitle: "After adding items, hover the lightning button to reveal four shortcuts."
-                ) {
-                    Button("Restore Defaults") {
+            SettingsGroup("Instant Actions", symbol: "bolt.fill") {
+                HStack(alignment: .center, spacing: 12) {
+                    Text("After adding items, hover the lightning button to reveal four shortcuts.")
+                        .font(.system(size: 11.5, weight: .medium, design: .rounded))
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 8)
+                    HydrogenLiquidActionButton(
+                        title: "Restore Defaults",
+                        tint: accent.opacity(0.20),
+                        compact: true
+                    ) {
                         restoreInstantActionDefaults()
                     }
-                    .buttonStyle(.borderless)
                 }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 12)
 
                 SettingsCardDivider()
 
@@ -213,18 +221,20 @@ struct ShelfInteractionSettingsView: View {
         title: LocalizedStringKey,
         selection: Binding<String>
     ) -> some View {
-        SettingsCardRow(
-            systemImage: selectedAction(for: selection).symbolName,
+        let action = selectedAction(for: selection)
+        return SettingsCardRow(
+            systemImage: action.symbolName,
             title: title
         ) {
             SettingsGlassPicker(
                 title: title,
+                headerSymbol: "bolt.fill",
                 selection: selection,
                 options: BuiltinActionID.allCases.map {
                     .init(value: $0.rawValue, title: $0.displayTitle, symbol: $0.symbolName)
                 }
             )
-            .frame(width: 188)
+            .frame(width: 196)
         }
     }
 

@@ -121,10 +121,41 @@ public struct ShelfRecord: Identifiable, Codable, Hashable, Sendable {
         self.isPinned = isPinned
         self.alwaysShowsIndicator = alwaysShowsIndicator
         self.keepsInOwnSpace = keepsInOwnSpace
-        self.presentationState = presentationState ?? (items.isEmpty ? .empty : .compact)
+        let resolvedState = presentationState ?? (items.isEmpty ? .empty : .compact)
+        self.presentationState = Self.normalizedPresentationState(
+            resolvedState,
+            hasItems: !items.isEmpty
+        )
         self.dockedEdge = dockedEdge
         self.createdAt = createdAt
         self.modifiedAt = modifiedAt
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
+        name = try container.decode(String.self, forKey: .name)
+        colorTag = try container.decode(ShelfColorTag.self, forKey: .colorTag)
+        items = try container.decode([ShelfItemRecord].self, forKey: .items)
+        isPinned = try container.decode(Bool.self, forKey: .isPinned)
+        alwaysShowsIndicator = try container.decodeIfPresent(Bool.self, forKey: .alwaysShowsIndicator)
+        keepsInOwnSpace = try container.decodeIfPresent(Bool.self, forKey: .keepsInOwnSpace)
+        let decodedState = try container.decode(ShelfPresentationState.self, forKey: .presentationState)
+        presentationState = Self.normalizedPresentationState(
+            decodedState,
+            hasItems: !items.isEmpty
+        )
+        dockedEdge = try container.decodeIfPresent(DockedEdge.self, forKey: .dockedEdge)
+        createdAt = try container.decode(Date.self, forKey: .createdAt)
+        modifiedAt = try container.decode(Date.self, forKey: .modifiedAt)
+    }
+
+    public static func normalizedPresentationState(
+        _ state: ShelfPresentationState,
+        hasItems: Bool
+    ) -> ShelfPresentationState {
+        guard hasItems else { return .empty }
+        return state == .detail ? .compact : state
     }
 
     public var shouldAutoClose: Bool {

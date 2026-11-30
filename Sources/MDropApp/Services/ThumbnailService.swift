@@ -9,8 +9,12 @@ final class ThumbnailService {
     private let cache = NSCache<NSString, NSImage>()
 
     private init() {
-        cache.countLimit = 256
-        cache.totalCostLimit = 64 * 1_024 * 1_024
+        cache.countLimit = 96
+        cache.totalCostLimit = 20 * 1_024 * 1_024
+    }
+
+    func clearCache() {
+        cache.removeAllObjects()
     }
 
     func thumbnail(
@@ -18,10 +22,10 @@ final class ThumbnailService {
         size: CGSize,
         scale: CGFloat
     ) async -> NSImage {
-        let values = try? url.resourceValues(forKeys: [.contentModificationDateKey])
+        let modificationDate = await Self.modificationDate(for: url)
         let key = ThumbnailCacheKey(
             url: url,
-            modificationDate: values?.contentModificationDate,
+            modificationDate: modificationDate,
             width: Int(size.width.rounded()),
             height: Int(size.height.rounded()),
             scale: Int(scale.rounded())
@@ -52,6 +56,12 @@ final class ThumbnailService {
         )
         cache.setObject(image, forKey: cacheKey, cost: pixelCost)
         return image
+    }
+
+    private nonisolated static func modificationDate(for url: URL) async -> Date? {
+        await Task.detached(priority: .utility) {
+            try? url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
+        }.value
     }
 
     private func makeCacheKey(_ key: ThumbnailCacheKey) -> NSString {

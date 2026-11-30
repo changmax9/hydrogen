@@ -13,6 +13,16 @@ final class QuickLookController: NSObject, @preconcurrency QLPreviewPanelDataSou
         previewPanel.makeKeyAndOrderFront(nil)
     }
 
+    func close() {
+        URLs.removeAll()
+        guard QLPreviewPanel.sharedPreviewPanelExists(),
+              let previewPanel = QLPreviewPanel.shared(),
+              previewPanel.dataSource === self else { return }
+        previewPanel.orderOut(nil)
+        // Quick Look's dataSource is unretained and must not outlive this shelf.
+        previewPanel.dataSource = nil
+    }
+
     func numberOfPreviewItems(in panel: QLPreviewPanel!) -> Int {
         URLs.count
     }

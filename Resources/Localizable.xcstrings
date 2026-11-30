@@ -469,54 +469,54 @@
         }
       }
     },
-    "About MDrop": {
+    "About Hydrogen": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "About MDrop"
+            "value": "About Hydrogen"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "关于 MDrop"
+            "value": "关于 Hydrogen"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "關於 MDrop"
+            "value": "關於 Hydrogen"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "MDropについて"
+            "value": "Hydrogenについて"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "À propos de MDrop"
+            "value": "À propos de Hydrogen"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "О MDrop"
+            "value": "О Hydrogen"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Acerca de MDrop"
+            "value": "Acerca de Hydrogen"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Acerca do MDrop"
+            "value": "Acerca do Hydrogen"
           }
         }
       }
@@ -1041,54 +1041,54 @@
         }
       }
     },
-    "Add ${files} to MDrop": {
+    "Add ${files} to Hydrogen": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Add ${files} to MDrop"
+            "value": "Add ${files} to Hydrogen"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "将 ${files} 添加到 MDrop"
+            "value": "将 ${files} 添加到 Hydrogen"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "將 ${files} 加入 MDrop"
+            "value": "將 ${files} 加入 Hydrogen"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "${files}をMDropに追加"
+            "value": "${files}をHydrogenに追加"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ajouter ${files} à MDrop"
+            "value": "Ajouter ${files} à Hydrogen"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Добавить ${files} в MDrop"
+            "value": "Добавить ${files} в Hydrogen"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Añadir ${files} a MDrop"
+            "value": "Añadir ${files} a Hydrogen"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Adicionar ${files} ao MDrop"
+            "value": "Adicionar ${files} ao Hydrogen"
           }
         }
       }
@@ -1145,54 +1145,54 @@
         }
       }
     },
-    "Add Files to MDrop": {
+    "Add Files to Hydrogen": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Add Files to MDrop"
+            "value": "Add Files to Hydrogen"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "将文件添加到 MDrop"
+            "value": "将文件添加到 Hydrogen"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "將檔案加入 MDrop"
+            "value": "將檔案加入 Hydrogen"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ファイルをMDropに追加"
+            "value": "ファイルをHydrogenに追加"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ajouter des fichiers à MDrop"
+            "value": "Ajouter des fichiers à Hydrogen"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Добавить файлы в MDrop"
+            "value": "Добавить файлы в Hydrogen"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Añadir archivos a MDrop"
+            "value": "Añadir archivos a Hydrogen"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Adicionar ficheiros ao MDrop"
+            "value": "Adicionar ficheiros ao Hydrogen"
           }
         }
       }
@@ -1614,6 +1614,7 @@
       }
     },
     "Appearance": {
+      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2289,106 +2290,106 @@
         }
       }
     },
-    "Choose MDrop's language and startup behavior.": {
+    "Choose Hydrogen's language and startup behavior.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose MDrop's language and startup behavior."
+            "value": "Choose Hydrogen's language and startup behavior."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "选择 MDrop 的语言和启动方式。"
+            "value": "选择 Hydrogen 的语言和启动方式。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "選擇 MDrop 的語言與啟動方式。"
+            "value": "選擇 Hydrogen 的語言與啟動方式。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "MDrop の言語と起動時の動作を選択します。"
+            "value": "Hydrogen の言語と起動時の動作を選択します。"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choisissez la langue de MDrop et son comportement au démarrage."
+            "value": "Choisissez la langue de Hydrogen et son comportement au démarrage."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Выберите язык MDrop и поведение при запуске."
+            "value": "Выберите язык Hydrogen и поведение при запуске."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elige el idioma de MDrop y su comportamiento al iniciar."
+            "value": "Elige el idioma de Hydrogen y su comportamiento al iniciar."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Escolha o idioma do MDrop e o comportamento ao iniciar."
+            "value": "Escolha o idioma do Hydrogen e o comportamento ao iniciar."
           }
         }
       }
     },
-    "Choose how MDrop creates shelves while you drag.": {
+    "Choose how Hydrogen creates shelves while you drag.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose how MDrop creates shelves while you drag."
+            "value": "Choose how Hydrogen creates shelves while you drag."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "选择拖动时 MDrop 创建暂存架的方式。"
+            "value": "选择拖动时 Hydrogen 创建暂存架的方式。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "選擇拖移時 MDrop 建立暫存架的方式。"
+            "value": "選擇拖移時 Hydrogen 建立暫存架的方式。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ドラッグ中に MDrop でシェルフを作成する方法を選びます。"
+            "value": "ドラッグ中に Hydrogen でシェルフを作成する方法を選びます。"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choisissez comment MDrop crée des étagères pendant le glisser-déposer."
+            "value": "Choisissez comment Hydrogen crée des étagères pendant le glisser-déposer."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Выберите, как MDrop создаёт полки во время перетаскивания."
+            "value": "Выберите, как Hydrogen создаёт полки во время перетаскивания."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elige cómo crea MDrop estantes mientras arrastras."
+            "value": "Elige cómo crea Hydrogen estantes mientras arrastras."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Escolha como o MDrop cria prateleiras ao arrastar."
+            "value": "Escolha como o Hydrogen cria prateleiras ao arrastar."
           }
         }
       }
@@ -2705,54 +2706,54 @@
         }
       }
     },
-    "Close All MDrop Shelves": {
+    "Close All Hydrogen Shelves": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Close All MDrop Shelves"
+            "value": "Close All Hydrogen Shelves"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "关闭所有 MDrop 暂存架"
+            "value": "关闭所有 Hydrogen 暂存架"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "關閉所有 MDrop 暫存架"
+            "value": "關閉所有 Hydrogen 暫存架"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "すべてのMDropシェルフを閉じる"
+            "value": "すべてのHydrogenシェルフを閉じる"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fermer toutes les étagères MDrop"
+            "value": "Fermer toutes les étagères Hydrogen"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Закрыть все полки MDrop"
+            "value": "Закрыть все полки Hydrogen"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cerrar todos los estantes de MDrop"
+            "value": "Cerrar todos los estantes de Hydrogen"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fechar todas as prateleiras do MDrop"
+            "value": "Fechar todas as prateleiras do Hydrogen"
           }
         }
       }
@@ -3745,54 +3746,54 @@
         }
       }
     },
-    "Creates an empty floating MDrop Shelf.": {
+    "Creates an empty floating Hydrogen Shelf.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Creates an empty floating MDrop Shelf."
+            "value": "Creates an empty floating Hydrogen Shelf."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "创建一个空的浮动 MDrop 暂存架。"
+            "value": "创建一个空的浮动 Hydrogen 暂存架。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "建立空白的浮動 MDrop 暫存架。"
+            "value": "建立空白的浮動 Hydrogen 暫存架。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "空のフローティングMDropシェルフを作成します。"
+            "value": "空のフローティングHydrogenシェルフを作成します。"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Crée une étagère MDrop flottante vide."
+            "value": "Crée une étagère Hydrogen flottante vide."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Создаёт пустую плавающую полку MDrop."
+            "value": "Создаёт пустую плавающую полку Hydrogen."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Crea un estante flotante vacío de MDrop."
+            "value": "Crea un estante flotante vacío de Hydrogen."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cria uma prateleira flutuante vazia do MDrop."
+            "value": "Cria uma prateleira flutuante vazia do Hydrogen."
           }
         }
       }
@@ -4213,54 +4214,54 @@
         }
       }
     },
-    "Drop to MDrop": {
+    "Drop to Hydrogen": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Drop to MDrop"
+            "value": "Drop to Hydrogen"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "放入 MDrop"
+            "value": "放入 Hydrogen"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "放入 MDrop"
+            "value": "放入 Hydrogen"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "MDropにドロップ"
+            "value": "Hydrogenにドロップ"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Déposer dans MDrop"
+            "value": "Déposer dans Hydrogen"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Перетащить в MDrop"
+            "value": "Перетащить в Hydrogen"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Soltar en MDrop"
+            "value": "Soltar en Hydrogen"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Largar no MDrop"
+            "value": "Largar no Hydrogen"
           }
         }
       }
@@ -4369,54 +4370,54 @@
         }
       }
     },
-    "Empty MDrop Shelf": {
+    "Empty Hydrogen Shelf": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Empty MDrop Shelf"
+            "value": "Empty Hydrogen Shelf"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "空的 MDrop 暂存架"
+            "value": "空的 Hydrogen 暂存架"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "空白 MDrop 暫存架"
+            "value": "空白 Hydrogen 暫存架"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "空のMDropシェルフ"
+            "value": "空のHydrogenシェルフ"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Étagère MDrop vide"
+            "value": "Étagère Hydrogen vide"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Пустая полка MDrop"
+            "value": "Пустая полка Hydrogen"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Estante vacío de MDrop"
+            "value": "Estante vacío de Hydrogen"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prateleira vazia do MDrop"
+            "value": "Prateleira vazia do Hydrogen"
           }
         }
       }
@@ -5045,54 +5046,54 @@
         }
       }
     },
-    "Get Visible MDrop Files": {
+    "Get Visible Hydrogen Files": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Get Visible MDrop Files"
+            "value": "Get Visible Hydrogen Files"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "获取可见的 MDrop 文件"
+            "value": "获取可见的 Hydrogen 文件"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "取得可見的 MDrop 檔案"
+            "value": "取得可見的 Hydrogen 檔案"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "表示中のMDropファイルを取得"
+            "value": "表示中のHydrogenファイルを取得"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Obtenir les fichiers MDrop visibles"
+            "value": "Obtenir les fichiers Hydrogen visibles"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Получить видимые файлы MDrop"
+            "value": "Получить видимые файлы Hydrogen"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Obtener archivos visibles de MDrop"
+            "value": "Obtener archivos visibles de Hydrogen"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Obter ficheiros MDrop visíveis"
+            "value": "Obter ficheiros Hydrogen visíveis"
           }
         }
       }
@@ -5618,6 +5619,7 @@
       }
     },
     "Keyboard Shortcuts": {
+      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -5634,7 +5636,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "鍵盤快速鍵"
+            "value": "鍵盤快捷鍵"
           }
         },
         "ja": {
@@ -5773,54 +5775,54 @@
         }
       }
     },
-    "Launch MDrop at login": {
+    "Launch Hydrogen at login": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Launch MDrop at login"
+            "value": "Launch Hydrogen at login"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "登录时启动 MDrop"
+            "value": "登录时启动 Hydrogen"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "登入時啟動 MDrop"
+            "value": "登入時啟動 Hydrogen"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ログイン時にMDropを起動"
+            "value": "ログイン時にHydrogenを起動"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lancer MDrop à l’ouverture de session"
+            "value": "Lancer Hydrogen à l’ouverture de session"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Запускать MDrop при входе"
+            "value": "Запускать Hydrogen при входе"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abrir MDrop al iniciar sesión"
+            "value": "Abrir Hydrogen al iniciar sesión"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abrir o MDrop ao iniciar sessão"
+            "value": "Abrir o Hydrogen ao iniciar sessão"
           }
         }
       }
@@ -5981,210 +5983,210 @@
         }
       }
     },
-    "MDrop": {
+    "Hydrogen": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "MDrop"
+            "value": "Hydrogen"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "MDrop"
+            "value": "Hydrogen"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "MDrop"
+            "value": "Hydrogen"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "MDrop"
+            "value": "Hydrogen"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "MDrop"
+            "value": "Hydrogen"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "MDrop"
+            "value": "Hydrogen"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "MDrop"
+            "value": "Hydrogen"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "MDrop"
+            "value": "Hydrogen"
           }
         }
       }
     },
-    "MDrop is provided as-is without warranties. You are responsible for reviewing actions before running them.": {
+    "Hydrogen is provided as-is without warranties. You are responsible for reviewing actions before running them.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "MDrop is provided as-is without warranties. You are responsible for reviewing actions before running them."
+            "value": "Hydrogen is provided as-is without warranties. You are responsible for reviewing actions before running them."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "MDrop 按现状提供，不附带任何保证。运行操作前，你有责任进行确认。"
+            "value": "Hydrogen 按现状提供，不附带任何保证。运行操作前，你有责任进行确认。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "MDrop 依現狀提供，不附帶任何保證。執行操作前，你有責任先行確認。"
+            "value": "Hydrogen 依現狀提供，不附帶任何保證。執行操作前，你有責任先行確認。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "MDropは現状有姿で提供され、保証はありません。実行前にアクションの内容を確認する責任は利用者にあります。"
+            "value": "Hydrogenは現状有姿で提供され、保証はありません。実行前にアクションの内容を確認する責任は利用者にあります。"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "MDrop est fourni en l’état, sans garantie. Il vous appartient de vérifier les actions avant de les exécuter."
+            "value": "Hydrogen est fourni en l’état, sans garantie. Il vous appartient de vérifier les actions avant de les exécuter."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "MDrop предоставляется «как есть», без гарантий. Вы обязаны проверять действия перед их запуском."
+            "value": "Hydrogen предоставляется «как есть», без гарантий. Вы обязаны проверять действия перед их запуском."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "MDrop se proporciona tal cual, sin garantías. Es tu responsabilidad revisar las acciones antes de ejecutarlas."
+            "value": "Hydrogen se proporciona tal cual, sin garantías. Es tu responsabilidad revisar las acciones antes de ejecutarlas."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "O MDrop é fornecido tal como está, sem garantias. É da sua responsabilidade rever as ações antes de as executar."
+            "value": "O Hydrogen é fornecido tal como está, sem garantias. É da sua responsabilidade rever as ações antes de as executar."
           }
         }
       }
     },
-    "MDrop stores references to original files": {
+    "Hydrogen stores references to original files": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "MDrop stores references to original files"
+            "value": "Hydrogen stores references to original files"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "MDrop 仅保存对原始文件的引用"
+            "value": "Hydrogen 仅保存对原始文件的引用"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "MDrop 只儲存原始檔案的參照"
+            "value": "Hydrogen 只儲存原始檔案的參照"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "MDropは元ファイルへの参照を保存します"
+            "value": "Hydrogenは元ファイルへの参照を保存します"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "MDrop conserve des références vers les fichiers d’origine"
+            "value": "Hydrogen conserve des références vers les fichiers d’origine"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "MDrop хранит ссылки на исходные файлы"
+            "value": "Hydrogen хранит ссылки на исходные файлы"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "MDrop guarda referencias a los archivos originales"
+            "value": "Hydrogen guarda referencias a los archivos originales"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "O MDrop guarda referências aos ficheiros originais"
+            "value": "O Hydrogen guarda referências aos ficheiros originais"
           }
         }
       }
     },
-    "MDrop works entirely on this Mac. It does not upload files, create an account, or collect analytics.": {
+    "Hydrogen works entirely on this Mac. It does not upload files, create an account, or collect analytics.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "MDrop works entirely on this Mac. It does not upload files, create an account, or collect analytics."
+            "value": "Hydrogen works entirely on this Mac. It does not upload files, create an account, or collect analytics."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "MDrop 完全在这台 Mac 上运行。它不会上传文件、创建账户或收集分析数据。"
+            "value": "Hydrogen 完全在这台 Mac 上运行。它不会上传文件、创建账户或收集分析数据。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "MDrop 完全在這部 Mac 上運作，不會上傳檔案、建立帳號或收集分析資料。"
+            "value": "Hydrogen 完全在這部 Mac 上運作，不會上傳檔案、建立帳號或收集分析資料。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "MDropはこのMac上だけで動作します。ファイルのアップロード、アカウント作成、分析情報の収集は行いません。"
+            "value": "HydrogenはこのMac上だけで動作します。ファイルのアップロード、アカウント作成、分析情報の収集は行いません。"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "MDrop fonctionne entièrement sur ce Mac. Il n’envoie aucun fichier, ne crée aucun compte et ne collecte aucune donnée d’analyse."
+            "value": "Hydrogen fonctionne entièrement sur ce Mac. Il n’envoie aucun fichier, ne crée aucun compte et ne collecte aucune donnée d’analyse."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "MDrop работает только на этом Mac. Приложение не загружает файлы, не создаёт учётную запись и не собирает аналитику."
+            "value": "Hydrogen работает только на этом Mac. Приложение не загружает файлы, не создаёт учётную запись и не собирает аналитику."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "MDrop funciona íntegramente en este Mac. No sube archivos, no crea cuentas ni recopila datos analíticos."
+            "value": "Hydrogen funciona íntegramente en este Mac. No sube archivos, no crea cuentas ni recopila datos analíticos."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "O MDrop funciona inteiramente neste Mac. Não envia ficheiros, não cria contas nem recolhe dados analíticos."
+            "value": "O Hydrogen funciona inteiramente neste Mac. Não envia ficheiros, não cria contas nem recolhe dados analíticos."
           }
         }
       }
@@ -6605,54 +6607,54 @@
         }
       }
     },
-    "New MDrop Shelf": {
+    "New Hydrogen Shelf": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "New MDrop Shelf"
+            "value": "New Hydrogen Shelf"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "新建 MDrop 暂存架"
+            "value": "新建 Hydrogen 暂存架"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "新增 MDrop 暫存架"
+            "value": "新增 Hydrogen 暫存架"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "新規MDropシェルフ"
+            "value": "新規Hydrogenシェルフ"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nouvelle étagère MDrop"
+            "value": "Nouvelle étagère Hydrogen"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Новая полка MDrop"
+            "value": "Новая полка Hydrogen"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nuevo estante MDrop"
+            "value": "Nuevo estante Hydrogen"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nova prateleira MDrop"
+            "value": "Nova prateleira Hydrogen"
           }
         }
       }
@@ -7073,54 +7075,54 @@
         }
       }
     },
-    "Open Last MDrop Shelf": {
+    "Open Last Hydrogen Shelf": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open Last MDrop Shelf"
+            "value": "Open Last Hydrogen Shelf"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "打开上一个 MDrop 暂存架"
+            "value": "打开上一个 Hydrogen 暂存架"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "開啟上一個 MDrop 暫存架"
+            "value": "開啟上一個 Hydrogen 暫存架"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "最後のMDropシェルフを開く"
+            "value": "最後のHydrogenシェルフを開く"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouvrir la dernière étagère MDrop"
+            "value": "Ouvrir la dernière étagère Hydrogen"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Открыть последнюю полку MDrop"
+            "value": "Открыть последнюю полку Hydrogen"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abrir el último estante MDrop"
+            "value": "Abrir el último estante Hydrogen"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abrir a última prateleira MDrop"
+            "value": "Abrir a última prateleira Hydrogen"
           }
         }
       }
@@ -7645,106 +7647,106 @@
         }
       }
     },
-    "Quit MDrop": {
+    "Quit Hydrogen": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quit MDrop"
+            "value": "Quit Hydrogen"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "退出 MDrop"
+            "value": "退出 Hydrogen"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "結束 MDrop"
+            "value": "結束 Hydrogen"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "MDropを終了"
+            "value": "Hydrogenを終了"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quitter MDrop"
+            "value": "Quitter Hydrogen"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Выйти из MDrop"
+            "value": "Выйти из Hydrogen"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Salir de MDrop"
+            "value": "Salir de Hydrogen"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sair do MDrop"
+            "value": "Sair do Hydrogen"
           }
         }
       }
     },
-    "Reduce MDrop motion": {
+    "Reduce Hydrogen motion": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reduce MDrop motion"
+            "value": "Reduce Hydrogen motion"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "减少 MDrop 动态效果"
+            "value": "减少 Hydrogen 动态效果"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "減少 MDrop 動態效果"
+            "value": "減少 Hydrogen 動態效果"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "MDropのモーションを減らす"
+            "value": "Hydrogenのモーションを減らす"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Réduire les animations de MDrop"
+            "value": "Réduire les animations de Hydrogen"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Уменьшить анимацию MDrop"
+            "value": "Уменьшить анимацию Hydrogen"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reducir el movimiento de MDrop"
+            "value": "Reducir el movimiento de Hydrogen"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reduzir o movimento do MDrop"
+            "value": "Reduzir o movimento do Hydrogen"
           }
         }
       }
@@ -9621,54 +9623,54 @@
         }
       }
     },
-    "Show MDrop in the Dock": {
+    "Show Hydrogen in the Dock": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Show MDrop in the Dock"
+            "value": "Show Hydrogen in the Dock"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在程序坞中显示 MDrop"
+            "value": "在程序坞中显示 Hydrogen"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "在 Dock 中顯示 MDrop"
+            "value": "在 Dock 中顯示 Hydrogen"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "DockにMDropを表示"
+            "value": "DockにHydrogenを表示"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Afficher MDrop dans le Dock"
+            "value": "Afficher Hydrogen dans le Dock"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Показывать MDrop в Dock"
+            "value": "Показывать Hydrogen в Dock"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mostrar MDrop en el Dock"
+            "value": "Mostrar Hydrogen en el Dock"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mostrar o MDrop na Dock"
+            "value": "Mostrar o Hydrogen na Dock"
           }
         }
       }
@@ -10194,6 +10196,7 @@
       }
     },
     "System": {
+      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -10204,13 +10207,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "系统"
+            "value": "跟随系统"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "系統"
+            "value": "跟隨系統"
           }
         },
         "ja": {
@@ -10228,7 +10231,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Система"
+            "value": "Системная"
           }
         },
         "es": {
@@ -10765,210 +10768,210 @@
         }
       }
     },
-    "MDrop is an independent project and is not affiliated with, endorsed by, sponsored by, or officially associated with any company, organization, product, or service.": {
+    "Hydrogen is an independent project and is not affiliated with, endorsed by, sponsored by, or officially associated with any company, organization, product, or service.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "MDrop is an independent project and is not affiliated with, endorsed by, sponsored by, or officially associated with any company, organization, product, or service."
+            "value": "Hydrogen is an independent project and is not affiliated with, endorsed by, sponsored by, or officially associated with any company, organization, product, or service."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "MDrop 是一个独立项目，与任何公司、组织、产品或服务均无隶属关系，亦未获其认可、赞助，或建立任何官方关联。"
+            "value": "Hydrogen 是一个独立项目，与任何公司、组织、产品或服务均无隶属关系，亦未获其认可、赞助，或建立任何官方关联。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "MDrop 是一個獨立專案，與任何公司、組織、產品或服務均無隸屬關係，亦未獲其認可、贊助，或建立任何官方關聯。"
+            "value": "Hydrogen 是一個獨立專案，與任何公司、組織、產品或服務均無隸屬關係，亦未獲其認可、贊助，或建立任何官方關聯。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "MDrop は独立したプロジェクトであり、いかなる企業、団体、製品またはサービスとも提携・所属関係になく、それらによる承認、後援、または公式な関係もありません。"
+            "value": "Hydrogen は独立したプロジェクトであり、いかなる企業、団体、製品またはサービスとも提携・所属関係になく、それらによる承認、後援、または公式な関係もありません。"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "MDrop est un projet indépendant. Il est sans affiliation ni lien officiel avec quelque entreprise, organisation, produit ou service que ce soit, et ne bénéficie d’aucune approbation ni d’aucun parrainage de leur part."
+            "value": "Hydrogen est un projet indépendant. Il est sans affiliation ni lien officiel avec quelque entreprise, organisation, produit ou service que ce soit, et ne bénéficie d’aucune approbation ni d’aucun parrainage de leur part."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "MDrop — независимый проект. Он не аффилирован и официально не связан ни с какой компанией, организацией, продуктом или сервисом, а также не одобрен и не спонсируется ими."
+            "value": "Hydrogen — независимый проект. Он не аффилирован и официально не связан ни с какой компанией, организацией, продуктом или сервисом, а также не одобрен и не спонсируется ими."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "MDrop es un proyecto independiente y no está afiliado, respaldado, patrocinado ni vinculado oficialmente con ninguna empresa, organización, producto o servicio."
+            "value": "Hydrogen es un proyecto independiente y no está afiliado, respaldado, patrocinado ni vinculado oficialmente con ninguna empresa, organización, producto o servicio."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "O MDrop é um projeto independente e não possui qualquer afiliação, endosso, patrocínio ou vínculo oficial com nenhuma empresa, organização, produto ou serviço."
+            "value": "O Hydrogen é um projeto independente e não possui qualquer afiliação, endosso, patrocínio ou vínculo oficial com nenhuma empresa, organização, produto ou serviço."
           }
         }
       }
     },
-    "MDrop is provided solely for learning, research, and knowledge-sharing purposes.": {
+    "Hydrogen is provided solely for learning, research, and knowledge-sharing purposes.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "MDrop is provided solely for learning, research, and knowledge-sharing purposes."
+            "value": "Hydrogen is provided solely for learning, research, and knowledge-sharing purposes."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "MDrop 仅供学习、研究与交流使用。"
+            "value": "Hydrogen 仅供学习、研究与交流使用。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "MDrop 僅供學習、研究與交流使用。"
+            "value": "Hydrogen 僅供學習、研究與交流使用。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "MDrop は、学習、研究および情報交換のみを目的として提供されています。"
+            "value": "Hydrogen は、学習、研究および情報交換のみを目的として提供されています。"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "MDrop est fourni uniquement à des fins d’apprentissage, de recherche et d’échange de connaissances."
+            "value": "Hydrogen est fourni uniquement à des fins d’apprentissage, de recherche et d’échange de connaissances."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "MDrop предназначен исключительно для обучения, исследований и обмена опытом."
+            "value": "Hydrogen предназначен исключительно для обучения, исследований и обмена опытом."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "MDrop se ofrece exclusivamente con fines de aprendizaje, investigación e intercambio de conocimientos."
+            "value": "Hydrogen se ofrece exclusivamente con fines de aprendizaje, investigación e intercambio de conocimientos."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "O MDrop é fornecido exclusivamente para fins de aprendizado, pesquisa e troca de conhecimentos."
+            "value": "O Hydrogen é fornecido exclusivamente para fins de aprendizado, pesquisa e troca de conhecimentos."
           }
         }
       }
     },
-    "MDrop is provided “as is.” You use it at your own risk. To the fullest extent permitted by law, the developer and contributors are not liable for data loss, file damage, indirect loss, disputes, or other consequences arising from its use.": {
+    "Hydrogen is provided “as is.” You use it at your own risk. To the fullest extent permitted by law, the developer and contributors are not liable for data loss, file damage, indirect loss, disputes, or other consequences arising from its use.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "MDrop is provided “as is.” You use it at your own risk. To the fullest extent permitted by law, the developer and contributors are not liable for data loss, file damage, indirect loss, disputes, or other consequences arising from its use."
+            "value": "Hydrogen is provided “as is.” You use it at your own risk. To the fullest extent permitted by law, the developer and contributors are not liable for data loss, file damage, indirect loss, disputes, or other consequences arising from its use."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "MDrop 按“现状”提供，使用风险由用户自行承担。在适用法律允许的范围内，开发者及贡献者不对因使用本软件而产生的数据丢失、文件损坏、间接损失、纠纷或其他后果承担责任。"
+            "value": "Hydrogen 按“现状”提供，使用风险由用户自行承担。在适用法律允许的范围内，开发者及贡献者不对因使用本软件而产生的数据丢失、文件损坏、间接损失、纠纷或其他后果承担责任。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "MDrop 依「現狀」提供，使用風險由使用者自行承擔。在適用法律允許的範圍內，開發者與貢獻者不對因使用本軟體所產生的資料遺失、檔案損壞、間接損失、爭議或其他後果承擔責任。"
+            "value": "Hydrogen 依「現狀」提供，使用風險由使用者自行承擔。在適用法律允許的範圍內，開發者與貢獻者不對因使用本軟體所產生的資料遺失、檔案損壞、間接損失、爭議或其他後果承擔責任。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "MDrop は「現状有姿」で提供され、利用はご自身の責任で行ってください。適用法令で認められる範囲において、開発者およびコントリビューターは、その利用に起因するデータの消失、ファイルの破損、間接的な損失、紛争、その他の結果について責任を負いません。"
+            "value": "Hydrogen は「現状有姿」で提供され、利用はご自身の責任で行ってください。適用法令で認められる範囲において、開発者およびコントリビューターは、その利用に起因するデータの消失、ファイルの破損、間接的な損失、紛争、その他の結果について責任を負いません。"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "MDrop est fourni « en l’état » et son utilisation se fait à vos propres risques. Dans les limites autorisées par la législation applicable, les développeurs et les contributeurs ne sauraient être tenus responsables de toute perte de données, corruption de fichiers, perte indirecte, litige ou autre conséquence résultant de son utilisation."
+            "value": "Hydrogen est fourni « en l’état » et son utilisation se fait à vos propres risques. Dans les limites autorisées par la législation applicable, les développeurs et les contributeurs ne sauraient être tenus responsables de toute perte de données, corruption de fichiers, perte indirecte, litige ou autre conséquence résultant de son utilisation."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "MDrop предоставляется «как есть», и вы используете его на свой риск. В пределах, допускаемых применимым законодательством, разработчики и участники проекта не несут ответственности за потерю данных, повреждение файлов, косвенные убытки, споры или любые иные последствия, возникшие в связи с его использованием."
+            "value": "Hydrogen предоставляется «как есть», и вы используете его на свой риск. В пределах, допускаемых применимым законодательством, разработчики и участники проекта не несут ответственности за потерю данных, повреждение файлов, косвенные убытки, споры или любые иные последствия, возникшие в связи с его использованием."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "MDrop se proporciona «tal cual» y su uso corre por cuenta y riesgo del usuario. En la medida permitida por la legislación aplicable, los desarrolladores y colaboradores no se responsabilizan por la pérdida de datos, corrupción de archivos, pérdidas indirectas, disputas ni otras consecuencias derivadas de su uso."
+            "value": "Hydrogen se proporciona «tal cual» y su uso corre por cuenta y riesgo del usuario. En la medida permitida por la legislación aplicable, los desarrolladores y colaboradores no se responsabilizan por la pérdida de datos, corrupción de archivos, pérdidas indirectas, disputas ni otras consecuencias derivadas de su uso."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "O MDrop é fornecido “no estado em que se encontra”, e seu uso ocorre por conta e risco do usuário. Na medida permitida pela legislação aplicável, os desenvolvedores e colaboradores não se responsabilizam por perda de dados, corrupção de arquivos, perdas indiretas, disputas ou quaisquer outras consequências decorrentes de seu uso."
+            "value": "O Hydrogen é fornecido “no estado em que se encontra”, e seu uso ocorre por conta e risco do usuário. Na medida permitida pela legislação aplicável, os desenvolvedores e colaboradores não se responsabilizam por perda de dados, corrupção de arquivos, perdas indiretas, disputas ou quaisquer outras consequências decorrentes de seu uso."
           }
         }
       }
     },
-    "Please read before using MDrop.": {
+    "Please read before using Hydrogen.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Please read before using MDrop."
+            "value": "Please read before using Hydrogen."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "使用 MDrop 前请阅读以下声明。"
+            "value": "使用 Hydrogen 前请阅读以下声明。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "使用 MDrop 前請閱讀以下聲明。"
+            "value": "使用 Hydrogen 前請閱讀以下聲明。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "MDrop を使用する前に、以下の免責事項をお読みください。"
+            "value": "Hydrogen を使用する前に、以下の免責事項をお読みください。"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Veuillez lire cet avis avant d’utiliser MDrop."
+            "value": "Veuillez lire cet avis avant d’utiliser Hydrogen."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Перед использованием MDrop ознакомьтесь с этим заявлением."
+            "value": "Перед использованием Hydrogen ознакомьтесь с этим заявлением."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lee este aviso antes de utilizar MDrop."
+            "value": "Lee este aviso antes de utilizar Hydrogen."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Leia este aviso antes de usar o MDrop."
+            "value": "Leia este aviso antes de usar o Hydrogen."
           }
         }
       }
@@ -11826,13 +11829,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "薄荷色"
+            "value": "薄荷青"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "薄荷色"
+            "value": "薄荷青"
           }
         },
         "ja": {
@@ -12231,6 +12234,960 @@
           "stringUnit": {
             "state": "translated",
             "value": "Adicionados: %lld"
+          }
+        }
+      }
+    },
+    "Drag & Gestures": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag & Gestures"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拖拽与手势"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拖移與手勢"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ドラッグとジェスチャ"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glisser et gestes"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перетаскивание и жесты"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrastre y gestos"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrasto e gestos"
+          }
+        }
+      }
+    },
+    "Behavior & Motion": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Behavior & Motion"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "行为与动效"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "行為與動態"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "動作とモーション"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comportement et animations"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поведение и анимация"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comportamiento y movimiento"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comportamento e movimento"
+          }
+        }
+      }
+    },
+    "Glass Appearance": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glass Appearance"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "玻璃外观"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "玻璃外觀"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ガラスの外観"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apparence du verre"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Эффект стекла"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apariencia de cristal"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aparência de vidro"
+          }
+        }
+      }
+    },
+    "Adjust the frosting intensity of Hydrogen's glass surfaces.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adjust the frosting intensity of Hydrogen's glass surfaces."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "调节 Hydrogen 玻璃界面的磨砂强度。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "調整 Hydrogen 玻璃介面的磨砂強度。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hydrogen のガラス面のフロスト強度を調整します。"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustez l’intensité du givrage des surfaces en verre de Hydrogen."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Настройте интенсивность матовости стеклянных поверхностей Hydrogen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajusta la intensidad de esmerilado de las superficies de cristal de Hydrogen."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajuste a intensidade de fosco das superfícies de vidro do Hydrogen."
+          }
+        }
+      }
+    },
+    "Blur Strength": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blur Strength"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "模糊强度"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "模糊強度"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ぼかし強度"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intensité du flou"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сила размытия"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intensidad del desenfoque"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intensidade do desfoque"
+          }
+        }
+      }
+    },
+    "Follows macOS Reduce Transparency when enabled.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Follows macOS Reduce Transparency when enabled."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开启系统“降低透明度”时自动跟随生效。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟系統「減少透明度」時自動跟隨生效。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS の「透明度を下げる」が有効な場合は自動的に従います。"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suit l’option Réduire la transparence de macOS lorsqu’elle est activée."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "При включённом «Уменьшении прозрачности» в macOS автоматически следует системе."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sigue la opción Reducir transparencia de macOS cuando está activada."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Segue a opção Reduzir transparência do macOS quando ativada."
+          }
+        }
+      }
+    },
+    "Reset": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重置"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重設"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リセット"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réinitialiser"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сбросить"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restablecer"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repor"
+          }
+        }
+      }
+    },
+    "Color Scheme": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Color Scheme"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "配色模式"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "配色模式"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "外観モード"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thème"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цветовая схема"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esquema de color"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esquema de cores"
+          }
+        }
+      }
+    },
+    "Light": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Light"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "浅色"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "淺色"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ライト"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clair"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Светлая"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claro"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claro"
+          }
+        }
+      }
+    },
+    "Dark": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dark"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "深色"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "深色"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダーク"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sombre"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тёмная"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oscuro"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escuro"
+          }
+        }
+      }
+    },
+    "Accent Color": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accent Color"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "强调色"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "強調色"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アクセントカラー"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couleur d’accentuation"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Акцентный цвет"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Color de acento"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cor de destaque"
+          }
+        }
+      }
+    },
+    "Language & Startup": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Language & Startup"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "语言与启动"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "語言與啟動"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "言語と起動"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Langue et démarrage"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Язык и запуск"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Idioma e inicio"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Idioma e início"
+          }
+        }
+      }
+    },
+    "Selected": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selected"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已选择"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已選取"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選択済み"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sélectionné"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выбрано"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seleccionado"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selecionado"
+          }
+        }
+      }
+    },
+    "Cobalt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cobalt"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "钴蓝"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鈷藍"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コバルト"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cobalt"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кобальт"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cobalto"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cobalto"
+          }
+        }
+      }
+    },
+    "Iris": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iris"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鸢尾紫"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鳶尾紫"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アイリス"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iris"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ирис"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iris"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Íris"
+          }
+        }
+      }
+    },
+    "Terracotta": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terracotta"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "陶土橙"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "陶土橙"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "テラコッタ"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terre cuite"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Терракота"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terracota"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terracota"
+          }
+        }
+      }
+    },
+    "Slate": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slate"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "岩灰蓝"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "岩灰藍"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スレート"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ardoise"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сланцевый"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pizarra"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ardósia"
+          }
+        }
+      }
+    },
+    "Graphite": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Graphite"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "石墨灰"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "石墨灰"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "グラファイト"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Graphite"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Графит"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grafito"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grafite"
           }
         }
       }

@@ -6,8 +6,7 @@ enum ShelfChromeStyle {
         switch state {
         case .empty: CGFloat(ShelfMotionProfile.reference.emptyCornerRadius)
         case .docked: 20
-        case .compact, .instantActions: 28
-        case .detail: 26
+        case .compact, .instantActions, .detail: 28
         }
     }
 

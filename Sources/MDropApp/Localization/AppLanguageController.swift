@@ -1,7 +1,10 @@
 import Foundation
 import Observation
+import os
 
 enum AppLocalization {
+    private static let bundleCache = OSAllocatedUnfairLock<[String: Bundle]>(initialState: [:])
+
     static func string(
         _ key: String,
         locale: Locale = selectedLanguage.locale,
@@ -13,13 +16,7 @@ enum AppLocalization {
                 locale.identifier.hasPrefix($0.rawValue)
             }
             ?? .english
-        let localizedBundle =
-            bundle.path(
-                forResource: language.rawValue,
-                ofType: "lproj"
-            )
-            .flatMap(Bundle.init(path:))
-            ?? bundle
+        let localizedBundle = resolvedBundle(for: language, in: bundle)
         return localizedBundle.localizedString(
             forKey: key,
             value: key,
@@ -44,6 +41,27 @@ enum AppLocalization {
         )
         .flatMap(AppLanguage.init(rawValue:))
             ?? .english
+    }
+
+    private static func resolvedBundle(
+        for language: AppLanguage,
+        in bundle: Bundle
+    ) -> Bundle {
+        let cacheKey = "\(bundle.bundlePath)|\(language.rawValue)"
+        if let cached = bundleCache.withLock({ $0[cacheKey] }) {
+            return cached
+        }
+        let resolved =
+            bundle.path(forResource: language.rawValue, ofType: "lproj")
+                .flatMap(Bundle.init(path:))
+            ?? bundle
+        bundleCache.withLock { storage in
+            if storage.count >= 32 {
+                storage.removeAll(keepingCapacity: true)
+            }
+            storage[cacheKey] = resolved
+        }
+        return resolved
     }
 }
 

@@ -84,6 +84,103 @@ enum ShelfActionMenuPolicy {
     }
 }
 
+@MainActor
+private enum ShelfMenuHelpers {
+    static func selectedItems(in store: ShelfStore) -> [ShelfItemRecord] {
+        guard !store.selectedItemIDs.isEmpty else {
+            return store.shelf.items
+        }
+        return store.shelf.items.filter {
+            store.selectedItemIDs.contains($0.id)
+        }
+    }
+
+    static func sharingItems(for items: [ShelfItemRecord]) -> [Any] {
+        items.map {
+            switch $0.payload {
+            case let .file(reference):
+                reference.resolvedURL() as NSURL
+            case let .text(value):
+                value as NSString
+            case let .url(url):
+                url as NSURL
+            }
+        }
+    }
+
+    static func sharingServices(for items: [Any]) -> [NSSharingService] {
+        let selector = NSSelectorFromString("sharingServicesForItems:")
+        return (NSSharingService.self as AnyObject)
+            .perform(selector, with: items)?
+            .takeUnretainedValue() as? [NSSharingService] ?? []
+    }
+
+    static func openWithApplications(for fileURLs: [URL]) -> [URL] {
+        guard let first = fileURLs.first else { return [] }
+        let defaultApplication = NSWorkspace.shared
+            .urlForApplication(toOpen: first)?
+            .standardizedFileURL
+        return NSWorkspace.shared.urlsForApplications(toOpen: first)
+            .sorted { lhs, rhs in
+                let normalizedLHS = lhs.standardizedFileURL
+                let normalizedRHS = rhs.standardizedFileURL
+                if normalizedLHS == defaultApplication {
+                    return normalizedRHS != defaultApplication
+                }
+                if normalizedRHS == defaultApplication {
+                    return false
+                }
+                return applicationName(lhs)
+                    .localizedCaseInsensitiveCompare(applicationName(rhs))
+                    == .orderedAscending
+            }
+    }
+
+    static func copyTitle(for items: [ShelfItemRecord]) -> String {
+        guard items.count == 1, let item = items.first else {
+            return AppLocalization.format(
+                "Copy %lld Items",
+                Int64(items.count)
+            )
+        }
+        return AppLocalization.format(
+            "Copy “%@”",
+            truncatedTitle(item.displayName, limit: 22)
+        )
+    }
+
+    static func truncatedTitle(_ raw: String, limit: Int) -> String {
+        let singleLine = raw
+            .replacingOccurrences(of: "\n", with: " ")
+            .replacingOccurrences(of: "\r", with: " ")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        guard singleLine.count > limit, limit > 5 else {
+            return singleLine
+        }
+        let leadingCount = (limit - 1) / 2
+        let trailingCount = limit - 1 - leadingCount
+        return "\(singleLine.prefix(leadingCount))…\(singleLine.suffix(trailingCount))"
+    }
+
+    static func applicationName(_ url: URL) -> String {
+        url.deletingPathExtension().lastPathComponent
+    }
+
+    static func applicationIcon(_ url: URL) -> NSImage {
+        NSWorkspace.shared.icon(forFile: url.path)
+    }
+
+    static func open(_ fileURLs: [URL], with applicationURL: URL) {
+        guard !fileURLs.isEmpty else { return }
+        NSWorkspace.shared.open(
+            fileURLs,
+            withApplicationAt: applicationURL,
+            configuration: .init()
+        ) { _, _ in }
+    }
+}
+
+/// Native context-menu content (used by right-click and keyboard action-menu shortcut).
 struct ShelfMenuContent: View {
     @Bindable var store: ShelfStore
     let onDock: () -> Void
@@ -94,27 +191,26 @@ struct ShelfMenuContent: View {
     let onChange: () -> Void
 
     var body: some View {
-        let applications = openWithApplications
-        let services = sharingServices
-        let sharingSections = ShelfSharingMenuPolicy.sections(
-            for: services
-        )
-        let actions = availableActions
-        let actionSections = ShelfActionMenuPolicy.sections(
-            from: actions
-        )
+        let items = ShelfMenuHelpers.selectedItems(in: store)
+        let urls = items.compactMap(\.fileURL)
+        let applications = ShelfMenuHelpers.openWithApplications(for: urls)
+        let sharingPayload = ShelfMenuHelpers.sharingItems(for: items)
+        let services = ShelfMenuHelpers.sharingServices(for: sharingPayload)
+        let sharingSections = ShelfSharingMenuPolicy.sections(for: services)
+        let actions = BuiltinActionCatalog.availableActions(for: items)
+        let actionSections = ShelfActionMenuPolicy.sections(from: actions)
 
         Group {
             if !applications.isEmpty {
-                ShelfActionSubmenu {
+                Menu {
                     ForEach(applications, id: \.self) { applicationURL in
                         Button {
-                            open(with: applicationURL)
+                            ShelfMenuHelpers.open(urls, with: applicationURL)
                         } label: {
                             Label {
-                                Text(applicationName(applicationURL))
+                                Text(ShelfMenuHelpers.applicationName(applicationURL))
                             } icon: {
-                                Image(nsImage: applicationIcon(applicationURL))
+                                Image(nsImage: ShelfMenuHelpers.applicationIcon(applicationURL))
                                     .resizable().scaledToFit().frame(width: 16, height: 16)
                             }
                         }
@@ -123,19 +219,19 @@ struct ShelfMenuContent: View {
                     Label {
                         Text(AppLocalization.string("Open With"))
                     } icon: {
-                        Image(nsImage: applicationIcon(applications[0]))
+                        Image(nsImage: ShelfMenuHelpers.applicationIcon(applications[0]))
                             .resizable().scaledToFit().frame(width: 16, height: 16)
                     }
                 }
             }
 
             Button(AppLocalization.string("Show in Finder"), systemImage: "finder") {
-                onRevealInFinder(fileURLs)
+                onRevealInFinder(urls)
             }
-            .disabled(fileURLs.isEmpty)
+            .disabled(urls.isEmpty)
 
             Button(AppLocalization.string("Quick Look"), systemImage: "eye", action: onQuickLook)
-                .disabled(fileURLs.isEmpty)
+                .disabled(urls.isEmpty)
 
             if !services.isEmpty {
                 Divider()
@@ -143,15 +239,15 @@ struct ShelfMenuContent: View {
                     Array(sharingSections.primary.enumerated()),
                     id: \.offset
                 ) { _, service in
-                    sharingServiceButton(service)
+                    sharingServiceButton(service, sharingItems: sharingPayload)
                 }
                 if !sharingSections.overflow.isEmpty {
-                    ShelfActionSubmenu("More", systemImage: "ellipsis") {
+                    Menu(AppLocalization.string("More"), systemImage: "ellipsis") {
                         ForEach(
                             Array(sharingSections.overflow.enumerated()),
                             id: \.offset
                         ) { _, service in
-                            sharingServiceButton(service)
+                            sharingServiceButton(service, sharingItems: sharingPayload)
                         }
                     }
                 }
@@ -165,10 +261,11 @@ struct ShelfMenuContent: View {
                 action: onAddClipboard
             )
             Button(
-                copyTitle,
-                systemImage: "document.on.document",
-                action: copyItems
-            )
+                ShelfMenuHelpers.copyTitle(for: items),
+                systemImage: "document.on.document"
+            ) {
+                ShelfPasteboardWriter.write(items, to: .general)
+            }
 
             if actions.contains(.copyTo) {
                 Button(
@@ -188,19 +285,19 @@ struct ShelfMenuContent: View {
             }
 
             if !actionSections.isEmpty {
-                ShelfActionSubmenu("All Actions", systemImage: "ellipsis.circle") {
+                Menu(AppLocalization.string("All Actions"), systemImage: "ellipsis.circle") {
                     if !actionSections.text.isEmpty {
-                        ShelfActionSection("Text Actions") {
+                        Section(AppLocalization.string("Text Actions")) {
                             actionButtons(actionSections.text)
                         }
                     }
                     if !actionSections.image.isEmpty {
-                        ShelfActionSection("Image Actions") {
+                        Section(AppLocalization.string("Image Actions")) {
                             actionButtons(actionSections.image)
                         }
                     }
                     if !actionSections.general.isEmpty {
-                        ShelfActionSection("General Actions") {
+                        Section(AppLocalization.string("General Actions")) {
                             actionButtons(actionSections.general)
                         }
                     }
@@ -230,87 +327,9 @@ struct ShelfMenuContent: View {
         }
     }
 
-    private var selectedItems: [ShelfItemRecord] {
-        guard !store.selectedItemIDs.isEmpty else {
-            return store.shelf.items
-        }
-        return store.shelf.items.filter {
-            store.selectedItemIDs.contains($0.id)
-        }
-    }
-
-    private var fileURLs: [URL] {
-        selectedItems.compactMap(\.fileURL)
-    }
-
-    private var sharingItems: [Any] {
-        selectedItems.map {
-            switch $0.payload {
-            case let .file(reference):
-                reference.resolvedURL() as NSURL
-            case let .text(value):
-                value as NSString
-            case let .url(url):
-                url as NSURL
-            }
-        }
-    }
-
-    private var sharingServices: [NSSharingService] {
-        let selector = NSSelectorFromString("sharingServicesForItems:")
-        return (NSSharingService.self as AnyObject)
-            .perform(selector, with: sharingItems)?
-            .takeUnretainedValue() as? [NSSharingService] ?? []
-    }
-
-    private var availableActions: Set<BuiltinActionID> {
-        BuiltinActionCatalog.availableActions(for: selectedItems)
-    }
-
-    private var openWithApplications: [URL] {
-        guard let first = fileURLs.first else { return [] }
-        let defaultApplication = NSWorkspace.shared
-            .urlForApplication(toOpen: first)?
-            .standardizedFileURL
-        return NSWorkspace.shared.urlsForApplications(toOpen: first)
-            .sorted { lhs, rhs in
-                let normalizedLHS = lhs.standardizedFileURL
-                let normalizedRHS = rhs.standardizedFileURL
-                if normalizedLHS == defaultApplication {
-                    return normalizedRHS != defaultApplication
-                }
-                if normalizedRHS == defaultApplication {
-                    return false
-                }
-                return applicationName(lhs)
-                    .localizedCaseInsensitiveCompare(applicationName(rhs))
-                    == .orderedAscending
-            }
-    }
-
-    private var copyTitle: String {
-        guard selectedItems.count == 1, let item = selectedItems.first else {
-            return AppLocalization.format(
-                "Copy %lld Items",
-                Int64(selectedItems.count)
-            )
-        }
-        return AppLocalization.format(
-            "Copy “%@”",
-            item.displayName
-        )
-    }
-
-    private func applicationName(_ url: URL) -> String {
-        url.deletingPathExtension().lastPathComponent
-    }
-
-    private func applicationIcon(_ url: URL) -> NSImage {
-        NSWorkspace.shared.icon(forFile: url.path)
-    }
-
     private func sharingServiceButton(
-        _ service: NSSharingService
+        _ service: NSSharingService,
+        sharingItems: [Any]
     ) -> some View {
         Button {
             service.perform(withItems: sharingItems)
@@ -337,67 +356,428 @@ struct ShelfMenuContent: View {
             }
         }
     }
-
-    private func open(with applicationURL: URL) {
-        guard !fileURLs.isEmpty else { return }
-        NSWorkspace.shared.open(
-            fileURLs,
-            withApplicationAt: applicationURL,
-            configuration: .init()
-        ) { _, _ in }
-    }
-
-    private func copyItems() {
-        ShelfPasteboardWriter.write(
-            selectedItems,
-            to: .general
-        )
-    }
 }
 
-private struct ShelfUsesActionPopoverKey: EnvironmentKey {
-    static let defaultValue = false
-}
-
-extension EnvironmentValues {
-    var shelfUsesActionPopover: Bool {
-        get { self[ShelfUsesActionPopoverKey.self] }
-        set { self[ShelfUsesActionPopoverKey.self] = newValue }
-    }
-}
-
-/// Preserve native context menus, but keep popover submenus in the same glass surface.
-private struct ShelfActionSubmenu<Content: View, Title: View>: View {
-    @Environment(\.shelfUsesActionPopover) private var usesPopover
-    @State private var isExpanded = false
-    let content: Content
-    let title: Title
-
-    init(@ViewBuilder content: () -> Content, @ViewBuilder label: () -> Title) {
-        self.content = content()
-        self.title = label()
+/// Custom Nexora-inspired Liquid Glass dropdown popover for Shelf actions.
+struct ShelfActionsPopoverView: View {
+    private enum Page: Equatable {
+        case root
+        case openWith
+        case moreSharing
+        case allActions
     }
 
-    init(_ title: String, systemImage: String, @ViewBuilder content: () -> Content)
-    where Title == Label<Text, Image> {
-        self.content = content()
-        self.title = Label { Text(AppLocalization.string(title)) } icon: { Image(systemName: systemImage) }
+    @Bindable var store: ShelfStore
+    let onDock: () -> Void
+    let onQuickLook: () -> Void
+    let onAddClipboard: () -> Void
+    let onRevealInFinder: ([URL]) -> Void
+    let onAction: (BuiltinActionID) -> Void
+    let onChange: () -> Void
+    let dismiss: () -> Void
+
+    @State private var page: Page = .root
+    @State private var contentHeight: CGFloat = 260
+    @State private var languageController = AppLanguageController.shared
+    @Environment(\.colorScheme) private var systemColorScheme
+    @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
+    @AppStorage(AppPreferences.reduceMotionKey) private var reduceShelfMotion = false
+    @AppStorage(AppPreferences.appearanceModeKey)
+    private var appearanceModeRaw = HydrogenAppearance.system.rawValue
+    @AppStorage(AppPreferences.accentColorKey)
+    private var accentColorRaw = HydrogenAccent.hydrogen.rawValue
+
+    private var appearanceMode: HydrogenAppearance {
+        HydrogenAppearance(rawValue: appearanceModeRaw) ?? .system
+    }
+
+    private var resolvedColorScheme: ColorScheme {
+        appearanceMode.preferredColorScheme ?? systemColorScheme
+    }
+
+    private var accent: Color {
+        (HydrogenAccent(rawValue: accentColorRaw) ?? .hydrogen)
+            .color(for: resolvedColorScheme)
+    }
+
+    private var reduceMotion: Bool {
+        reduceShelfMotion
+            || systemReduceMotion
+            || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
     }
 
     var body: some View {
-        if usesPopover {
-            DisclosureGroup(isExpanded: $isExpanded) {
-                VStack(alignment: .leading, spacing: 2) { content }
-            } label: {
-                title
-                    .labelStyle(ShelfActionLabelStyle())
-                    .font(.system(size: 13))
-                    .padding(.vertical, 7)
+        let items = ShelfMenuHelpers.selectedItems(in: store)
+        let urls = items.compactMap(\.fileURL)
+        let applications = ShelfMenuHelpers.openWithApplications(for: urls)
+        let sharingPayload = ShelfMenuHelpers.sharingItems(for: items)
+        let services = ShelfMenuHelpers.sharingServices(for: sharingPayload)
+        let sharingSections = ShelfSharingMenuPolicy.sections(for: services)
+        let actions = BuiltinActionCatalog.availableActions(for: items)
+        let actionSections = ShelfActionMenuPolicy.sections(from: actions)
+
+        VStack(alignment: .leading, spacing: 0) {
+            if page != .root {
+                subpageHeader(title: subpageTitle)
+                menuDivider
             }
-            .disclosureGroupStyle(ShelfPopoverDisclosureStyle())
-        } else {
-            Menu { content } label: { title }
+
+            ScrollView {
+                VStack(alignment: .leading, spacing: 2) {
+                    switch page {
+                    case .root:
+                        rootContent(
+                            items: items,
+                            urls: urls,
+                            applications: applications,
+                            sharingPayload: sharingPayload,
+                            sharingSections: sharingSections,
+                            actions: actions,
+                            actionSections: actionSections
+                        )
+                    case .openWith:
+                        openWithContent(urls: urls, applications: applications)
+                    case .moreSharing:
+                        moreSharingContent(
+                            services: sharingSections.overflow,
+                            sharingPayload: sharingPayload
+                        )
+                    case .allActions:
+                        allActionsContent(sections: actionSections)
+                    }
+                }
+                .padding(7)
+                .onGeometryChange(for: CGFloat.self) { proxy in
+                    proxy.size.height
+                } action: { height in
+                    if height > 0 {
+                        contentHeight = height
+                    }
+                }
+            }
+            .scrollIndicators(.hidden)
+            .scrollBounceBehavior(.basedOnSize)
+            .frame(height: min(440, max(56, contentHeight)))
+            .id(page)
+            .transition(pageTransition)
         }
+        .frame(width: 244)
+        .animation(
+            reduceMotion ? .easeOut(duration: 0.12) : .spring(response: 0.28, dampingFraction: 0.84),
+            value: page
+        )
+        .animation(
+            reduceMotion ? nil : .spring(response: 0.26, dampingFraction: 0.86),
+            value: contentHeight
+        )
+        .onKeyPress(.escape) {
+            if page != .root {
+                page = .root
+            } else {
+                dismiss()
+            }
+            return .handled
+        }
+        .tint(accent)
+        .preferredColorScheme(appearanceMode.preferredColorScheme)
+        .environment(\.hydrogenAccent, accent)
+        .environment(\.hydrogenReduceMotion, reduceMotion)
+        .environment(languageController)
+        .environment(\.locale, languageController.locale)
+    }
+
+    @ViewBuilder
+    private func rootContent(
+        items: [ShelfItemRecord],
+        urls: [URL],
+        applications: [URL],
+        sharingPayload: [Any],
+        sharingSections: ShelfSharingMenuSections<NSSharingService>,
+        actions: Set<BuiltinActionID>,
+        actionSections: ShelfActionMenuPolicy.Sections
+    ) -> some View {
+        if !applications.isEmpty {
+            submenuTriggerRow(title: AppLocalization.string("Open With")) {
+                Image(nsImage: ShelfMenuHelpers.applicationIcon(applications[0]))
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 16, height: 16)
+            } action: {
+                page = .openWith
+            }
+        }
+
+        actionRow(title: AppLocalization.string("Show in Finder"), systemImage: "finder") {
+            onRevealInFinder(urls)
+        }
+        .disabled(urls.isEmpty)
+
+        actionRow(title: AppLocalization.string("Quick Look"), systemImage: "eye", action: onQuickLook)
+            .disabled(urls.isEmpty)
+
+        if !sharingSections.primary.isEmpty {
+            menuDivider
+            ForEach(Array(sharingSections.primary.enumerated()), id: \.offset) { _, service in
+                sharingRow(service, sharingPayload: sharingPayload)
+            }
+            if !sharingSections.overflow.isEmpty {
+                submenuTriggerRow(title: AppLocalization.string("More")) {
+                    Image(systemName: "ellipsis")
+                        .font(.system(size: 12.5, weight: .semibold))
+                } action: {
+                    page = .moreSharing
+                }
+            }
+        }
+
+        menuDivider
+
+        actionRow(
+            title: AppLocalization.string("Add From Clipboard"),
+            systemImage: "square.and.arrow.down",
+            action: onAddClipboard
+        )
+
+        actionRow(
+            title: ShelfMenuHelpers.copyTitle(for: items),
+            systemImage: "document.on.document"
+        ) {
+            ShelfPasteboardWriter.write(items, to: .general)
+        }
+
+        if actions.contains(.copyTo) {
+            actionRow(
+                title: AppLocalization.string("Copy to…"),
+                systemImage: BuiltinActionID.copyTo.symbolName
+            ) {
+                onAction(.copyTo)
+            }
+        }
+
+        if actions.contains(.moveTo) {
+            actionRow(
+                title: AppLocalization.string("Move to…"),
+                systemImage: BuiltinActionID.moveTo.symbolName
+            ) {
+                onAction(.moveTo)
+            }
+        }
+
+        if !actionSections.isEmpty {
+            submenuTriggerRow(title: AppLocalization.string("All Actions")) {
+                Image(systemName: "ellipsis.circle")
+                    .font(.system(size: 13, weight: .semibold))
+            } action: {
+                page = .allActions
+            }
+        }
+
+        menuDivider
+
+        actionRow(title: AppLocalization.string("Clear Shelf"), systemImage: "xmark.bin") {
+            store.remove(Set(store.shelf.items.map(\.id)))
+            onChange()
+        }
+
+        actionRow(
+            title: AppLocalization.string("Dock to Edge"),
+            systemImage: "dock.rectangle",
+            action: onDock
+        )
+
+        Button {
+            dismiss()
+            Task { @MainActor in
+                // Allow AppKit NSPopover dismissal to settle before opening Customize.
+                try? await Task.sleep(for: .milliseconds(150))
+                store.isCustomizationPresented = true
+            }
+        } label: {
+            Label(AppLocalization.string("Customize"), systemImage: "paintbrush.pointed.fill")
+        }
+        .buttonStyle(ShelfPopoverRowStyle(dismiss: {}))
+
+        menuDivider
+
+        actionRow(title: AppLocalization.string("Settings…"), systemImage: "gearshape") {
+            AppServices.openSettings?()
+        }
+    }
+
+    @ViewBuilder
+    private func openWithContent(urls: [URL], applications: [URL]) -> some View {
+        ForEach(applications, id: \.self) { applicationURL in
+            Button {
+                ShelfMenuHelpers.open(urls, with: applicationURL)
+            } label: {
+                Label {
+                    Text(ShelfMenuHelpers.applicationName(applicationURL))
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                } icon: {
+                    Image(nsImage: ShelfMenuHelpers.applicationIcon(applicationURL))
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 16, height: 16)
+                }
+            }
+            .buttonStyle(ShelfPopoverRowStyle(dismiss: dismiss))
+        }
+    }
+
+    @ViewBuilder
+    private func moreSharingContent(
+        services: [NSSharingService],
+        sharingPayload: [Any]
+    ) -> some View {
+        ForEach(Array(services.enumerated()), id: \.offset) { _, service in
+            sharingRow(service, sharingPayload: sharingPayload)
+        }
+    }
+
+    @ViewBuilder
+    private func allActionsContent(sections: ShelfActionMenuPolicy.Sections) -> some View {
+        if !sections.text.isEmpty {
+            sectionHeading(AppLocalization.string("Text Actions"))
+            ForEach(sections.text, id: \.rawValue) { action in
+                actionRow(title: action.displayTitle, systemImage: action.symbolName) {
+                    onAction(action)
+                }
+            }
+        }
+        if !sections.image.isEmpty {
+            if !sections.text.isEmpty { menuDivider }
+            sectionHeading(AppLocalization.string("Image Actions"))
+            ForEach(sections.image, id: \.rawValue) { action in
+                actionRow(title: action.displayTitle, systemImage: action.symbolName) {
+                    onAction(action)
+                }
+            }
+        }
+        if !sections.general.isEmpty {
+            if !sections.text.isEmpty || !sections.image.isEmpty { menuDivider }
+            sectionHeading(AppLocalization.string("General Actions"))
+            ForEach(sections.general, id: \.rawValue) { action in
+                actionRow(title: action.displayTitle, systemImage: action.symbolName) {
+                    onAction(action)
+                }
+            }
+        }
+    }
+
+    private func actionRow(
+        title: String,
+        systemImage: String,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            Label(title, systemImage: systemImage)
+        }
+        .buttonStyle(ShelfPopoverRowStyle(dismiss: dismiss))
+    }
+
+    private func sharingRow(
+        _ service: NSSharingService,
+        sharingPayload: [Any]
+    ) -> some View {
+        Button {
+            service.perform(withItems: sharingPayload)
+        } label: {
+            Label {
+                Text(service.title)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+            } icon: {
+                Image(nsImage: service.image)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 16, height: 16)
+            }
+        }
+        .buttonStyle(ShelfPopoverRowStyle(dismiss: dismiss))
+    }
+
+    private func submenuTriggerRow<Icon: View>(
+        title: String,
+        @ViewBuilder icon: () -> Icon,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            HStack(spacing: 9) {
+                icon()
+                    .frame(width: 18, height: 18)
+                Text(title)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(.tertiary)
+            }
+            .font(.system(size: 12.5, weight: .medium, design: .rounded))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6.5)
+            .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(Color.primary)
+        .modifier(ShelfMenuHoverEffect())
+    }
+
+    private func subpageHeader(title: String) -> some View {
+        Button {
+            page = .root
+        } label: {
+            HStack(spacing: 7) {
+                Image(systemName: "chevron.left")
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundStyle(accent)
+                Text(title)
+                    .font(.system(size: 12.5, weight: .bold, design: .rounded))
+                    .foregroundStyle(.primary)
+                    .lineLimit(1)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 7)
+            .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .modifier(ShelfMenuHoverEffect())
+        .padding(.horizontal, 7)
+        .padding(.top, 7)
+        .padding(.bottom, 3)
+    }
+
+    private func sectionHeading(_ title: String) -> some View {
+        Text(title)
+            .font(.system(size: 11, weight: .semibold, design: .rounded))
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, 10)
+            .padding(.top, 5)
+            .padding(.bottom, 2)
+    }
+
+    private var menuDivider: some View {
+        Divider()
+            .opacity(0.14)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+    }
+
+    private var subpageTitle: String {
+        switch page {
+        case .root: ""
+        case .openWith: AppLocalization.string("Open With")
+        case .moreSharing: AppLocalization.string("More")
+        case .allActions: AppLocalization.string("All Actions")
+        }
+    }
+
+    private var pageTransition: AnyTransition {
+        guard !reduceMotion else { return .opacity }
+        return .opacity.combined(with: .scale(scale: 0.98))
     }
 }
 
@@ -413,7 +793,6 @@ private struct ShelfPopoverRow: View {
     let configuration: PrimitiveButtonStyleConfiguration
     let dismiss: () -> Void
     @Environment(\.isEnabled) private var isEnabled
-    @State private var isHovered = false
 
     var body: some View {
         Button {
@@ -425,97 +804,16 @@ private struct ShelfPopoverRow: View {
             }
         } label: {
             configuration.label
-                .font(.system(size: 13))
+                .font(.system(size: 12.5, weight: .medium, design: .rounded))
                 .labelStyle(ShelfActionLabelStyle())
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 10)
-                .padding(.vertical, 7)
-                .contentShape(.rect)
+                .padding(.vertical, 6.5)
+                .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         }
         .buttonStyle(.plain)
-        .foregroundStyle(isEnabled ? Color.primary : Color.secondary)
-        .background(isHovered && isEnabled ? Color.primary.opacity(0.08) : .clear,
-                    in: RoundedRectangle(cornerRadius: 7))
-        .onHover { isHovered = $0 }
-    }
-}
-
-/// A full-row target with visible feedback; it never invokes the action-row dismiss style.
-private struct ShelfPopoverDisclosureStyle: DisclosureGroupStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        ShelfPopoverDisclosure(configuration: configuration)
-    }
-}
-
-private struct ShelfPopoverDisclosure: View {
-    let configuration: DisclosureGroupStyleConfiguration
-    @State private var isHovered = false
-    @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
-    @AppStorage(AppPreferences.reduceMotionKey) private var reduceShelfMotion = false
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Button {
-                withAnimation(systemReduceMotion || reduceShelfMotion
-                    ? .easeOut(duration: 0.1)
-                    : .spring(response: 0.3, dampingFraction: 0.88)) {
-                    configuration.isExpanded.toggle()
-                }
-            } label: {
-                HStack(spacing: 8) {
-                    configuration.label
-                    Spacer(minLength: 8)
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 10, weight: .semibold))
-                        .foregroundStyle(.secondary)
-                        .rotationEffect(.degrees(configuration.isExpanded ? 90 : 0))
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 10)
-                .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-            .background(isHovered ? Color.primary.opacity(0.08) : .clear,
-                        in: RoundedRectangle(cornerRadius: 7))
-            .onHover { isHovered = $0 }
-            .accessibilityValue(configuration.isExpanded
-                ? AppLocalization.string("Expanded") : AppLocalization.string("Collapsed"))
-
-            if configuration.isExpanded {
-                configuration.content
-                    .padding(.leading, 12)
-                    .transition(.opacity)
-            }
-        }
-    }
-}
-
-/// Section's menu-specific layout does not provide header spacing inside a VStack.
-private struct ShelfActionSection<Content: View>: View {
-    @Environment(\.shelfUsesActionPopover) private var usesPopover
-    let title: String
-    let content: Content
-
-    init(_ title: String, @ViewBuilder content: () -> Content) {
-        self.title = title
-        self.content = content()
-    }
-
-    var body: some View {
-        if usesPopover {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(AppLocalization.string(title))
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(.secondary)
-                    .padding(.horizontal, 10)
-                    .padding(.top, 10)
-                    .padding(.bottom, 4)
-                content
-            }
-            .padding(.bottom, 6)
-        } else {
-            Section(AppLocalization.string(title)) { content }
-        }
+        .foregroundStyle(isEnabled ? Color.primary : Color.secondary.opacity(0.55))
+        .modifier(ShelfMenuHoverEffect())
     }
 }
 
@@ -523,9 +821,48 @@ struct ShelfActionLabelStyle: LabelStyle {
     func makeBody(configuration: Configuration) -> some View {
         HStack(alignment: .center, spacing: 9) {
             configuration.icon
+                .font(.system(size: 12.5, weight: .semibold))
                 .frame(width: 18, height: 18)
             configuration.title
-                .fixedSize(horizontal: false, vertical: true)
+                .lineLimit(1)
+                .truncationMode(.middle)
         }
+    }
+}
+
+/// Match Nexora's glass dropdown menu while keeping the row's hit target stationary.
+private struct ShelfMenuHoverEffect: ViewModifier {
+    @State private var isHovered = false
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.hydrogenAccent) private var accent
+    @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
+    @AppStorage(AppPreferences.reduceMotionKey) private var reduceShelfMotion = false
+
+    private var reduceMotion: Bool {
+        systemReduceMotion
+            || reduceShelfMotion
+            || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+    }
+
+    func body(content: Content) -> some View {
+        let activeHover = isHovered && isEnabled
+        content
+            .background {
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(
+                        activeHover
+                            ? accent.opacity(colorScheme == .dark ? 0.18 : 0.11)
+                            : .clear
+                    )
+            }
+            .scaleEffect(activeHover && !reduceMotion ? 1.015 : 1)
+            .animation(
+                reduceMotion ? nil : .spring(response: 0.24, dampingFraction: 0.80),
+                value: isHovered
+            )
+            .frame(maxWidth: .infinity)
+            .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .onHover { isHovered = $0 }
     }
 }

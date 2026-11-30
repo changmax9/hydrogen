@@ -56,7 +56,7 @@ struct UpdateConfigurationTests {
         let project = try String(
             contentsOf:
                 repositoryRoot
-                    .appending(path: "MDrop.xcodeproj/project.pbxproj"),
+                    .appending(path: "Hydrogen.xcodeproj/project.pbxproj"),
             encoding: .utf8
         )
 

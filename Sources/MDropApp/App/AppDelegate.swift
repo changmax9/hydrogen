@@ -40,7 +40,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {
-        for url in urls where url.scheme == "mdrop" {
+        for url in urls where url.scheme == "hydrogen" || url.scheme == "alto" || url.scheme == "mdrop" {
             handleURLRoute(url)
         }
         let files = urls.filter(\.isFileURL)
@@ -63,12 +63,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     private func configureStatusItem() {
-        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         item.button?.image =
             BrandAssets.menuBarImage()
             ?? NSImage(
                 systemSymbolName: "square.stack.3d.up.fill",
-                accessibilityDescription: "MDrop"
+                accessibilityDescription: "Hydrogen"
             )
         item.menu = makeStatusMenu()
         if let button = item.button {
@@ -141,7 +141,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             keyEquivalent: ","
         ).target = self
         menu.addItem(
-            withTitle: AppLocalization.string("Quit MDrop"),
+            withTitle: AppLocalization.string("Quit Hydrogen"),
             action: #selector(quit),
             keyEquivalent: "q"
         ).target = self

@@ -45,7 +45,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		A10000000000000000000010 /* MDrop.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MDrop.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000000000000000000010 /* Hydrogen.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Hydrogen.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A10000000000000000000011 /* MDropCore.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = MDropCore.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		A10000000000000000000017 /* MDropCoreTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MDropCoreTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -115,7 +115,7 @@
 		A10000000000000000000016 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				A10000000000000000000010 /* MDrop.app */,
+				A10000000000000000000010 /* Hydrogen.app */,
 				A10000000000000000000011 /* MDropCore.framework */,
 				A10000000000000000000017 /* MDropCoreTests.xctest */,
 			);
@@ -147,8 +147,8 @@
 			packageProductDependencies = (
 				A20000000000000000000004 /* Sparkle */,
 			);
-			productName = MDrop;
-			productReference = A10000000000000000000010 /* MDrop.app */;
+			productName = Hydrogen;
+			productReference = A10000000000000000000010 /* Hydrogen.app */;
 			productType = "com.apple.product-type.application";
 		};
 		A10000000000000000000031 /* MDropCore */ = {
@@ -328,7 +328,8 @@
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 0.3.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.maxchang.MDrop;
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_NAME = Hydrogen;
+				PRODUCT_MODULE_NAME = MDropApp;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 6.0;
 			};
@@ -351,7 +352,8 @@
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 0.3.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.maxchang.MDrop;
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_NAME = Hydrogen;
+				PRODUCT_MODULE_NAME = MDropApp;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 6.0;
@@ -428,12 +430,16 @@
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
 				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
-				COPY_PHASE_STRIP = NO;
+				COPY_PHASE_STRIP = YES;
+				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				SDKROOT = macosx;
+				STRIP_INSTALLED_PRODUCT = YES;
+				STRIP_STYLE = "non-global";
 				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-Osize";
 			};
 			name = Release;
 		};

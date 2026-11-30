@@ -16,13 +16,12 @@ struct ShelfLayoutTransitionTimingTests {
         #expect(timing.completionDelay == 0.23)
     }
 
-    @Test("Opening detail uses Dropover's 180 millisecond frame morph")
-    func openingDetailUsesReferenceDuration() {
+    @Test("Custom frame duration overrides morph completion cleanly")
+    func customFrameDurationOverridesCompletion() {
         let timing = ShelfLayoutTransitionTiming.resolve(
             profile: .reference,
             reduceMotion: false,
-            frameDuration:
-                ShelfMotionProfile.reference.detailExpandDuration
+            frameDuration: 0.18
         )
 
         #expect(timing.frameDuration == 0.18)

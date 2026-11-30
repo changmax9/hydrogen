@@ -4,7 +4,7 @@ import SwiftUI
 @main
 struct MDropHarnessApp: App {
     var body: some Scene {
-        WindowGroup("MDrop Drag Harness") {
+        WindowGroup("Hydrogen Drag Harness") {
             HarnessView()
                 .frame(width: 520, height: 320)
         }
@@ -16,25 +16,25 @@ private struct HarnessView: View {
 
     var body: some View {
         VStack(spacing: 24) {
-            Text("MDrop Drag Harness")
+            Text("Hydrogen Drag Harness")
                 .font(.title2.bold())
             HStack(spacing: 18) {
                 dragSource("Text", symbol: "text.quote") {
-                    NSItemProvider(object: "Hello from MDrop Harness" as NSString)
+                    NSItemProvider(object: "Hello from Hydrogen Harness" as NSString)
                 }
                 dragSource("URL", symbol: "link") {
                     NSItemProvider(object: URL(string: "https://example.com")! as NSURL)
                 }
                 dragSource("File", symbol: "doc") {
                     let url = FileManager.default.temporaryDirectory
-                        .appending(path: "MDrop Harness.txt")
-                    try? Data("MDrop Harness".utf8).write(to: url)
+                        .appending(path: "Hydrogen Harness.txt")
+                    try? Data("Hydrogen Harness".utf8).write(to: url)
                     return NSItemProvider(contentsOf: url) ?? NSItemProvider()
                 }
             }
             Text(lastDrop)
                 .foregroundStyle(.secondary)
-            Text("Use these sources to verify MDrop inbound and outbound drags.")
+            Text("Use these sources to verify Hydrogen inbound and outbound drags.")
                 .font(.caption)
                 .foregroundStyle(.tertiary)
         }

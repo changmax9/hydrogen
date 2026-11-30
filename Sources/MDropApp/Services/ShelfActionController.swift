@@ -130,7 +130,7 @@ final class ShelfActionController {
     private func chooseArchiveDestination(relativeTo panel: NSPanel) -> URL? {
         let picker = NSSavePanel()
         picker.allowedContentTypes = [.zip]
-        picker.nameFieldStringValue = "MDrop Archive.zip"
+        picker.nameFieldStringValue = "Hydrogen Archive.zip"
         return picker.runModal() == .OK ? picker.url : nil
     }
 

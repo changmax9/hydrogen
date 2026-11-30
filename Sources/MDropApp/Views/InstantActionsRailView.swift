@@ -40,6 +40,10 @@ struct InstantActionsRailView: View {
     var onGlassLayout: (Int, Bool, Bool, Bool) -> Void = { _, _, _, _ in }
 
     @AppStorage(AppPreferences.reduceMotionKey) private var reduceShelfMotion = false
+    @AppStorage(AppPreferences.appearanceModeKey)
+    private var appearanceModeRaw = HydrogenAppearance.system.rawValue
+    @AppStorage(AppPreferences.accentColorKey)
+    private var accentColorRaw = HydrogenAccent.hydrogen.rawValue
     @AppStorage(AppPreferences.instantActionSlot1Key)
     private var slot1 = AppPreferences.defaultInstantActionIDs[0].rawValue
     @AppStorage(AppPreferences.instantActionSlot2Key)
@@ -48,7 +52,7 @@ struct InstantActionsRailView: View {
     private var slot3 = AppPreferences.defaultInstantActionIDs[2].rawValue
     @AppStorage(AppPreferences.instantActionSlot4Key)
     private var slot4 = AppPreferences.defaultInstantActionIDs[3].rawValue
-    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.colorScheme) private var systemColorScheme
     @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
     @State private var languageController = AppLanguageController.shared
     @State private var hoveredSlotIndex: Int?
@@ -56,59 +60,106 @@ struct InstantActionsRailView: View {
     @State private var collapseTask: Task<Void, Never>?
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
+    private var appearanceMode: HydrogenAppearance {
+        HydrogenAppearance(rawValue: appearanceModeRaw) ?? .system
+    }
+
+    private var resolvedColorScheme: ColorScheme {
+        appearanceMode.preferredColorScheme ?? systemColorScheme
+    }
+
+    private var accent: Color {
+        (HydrogenAccent(rawValue: accentColorRaw) ?? .hydrogen)
+            .color(for: resolvedColorScheme)
+    }
+
     var body: some View {
+        let panelWidth = CGFloat(ShelfInstantActionLayout.panel.width)
+        let panelHeight = CGFloat(ShelfInstantActionLayout.panel.height)
+        let railHeight = CGFloat(ShelfInstantActionLayout.entryHitDiameter)
+
         ZStack(alignment: .bottom) {
+            // Keep a minimal non-zero 8-bit alpha hit bridge while expanded so moving
+            // across gaps between the 4 orbs never falls through to the window behind.
+            if isExpanded {
+                Capsule(style: .continuous)
+                    .fill(Color.black.opacity(0.01))
+                    .frame(width: panelWidth, height: panelHeight)
+            }
+
             ZStack {
                 ForEach(slots) { slot in
                     actionButton(slot)
-                        .offset(x: offset(for: slot))
+                        .position(
+                            x: panelWidth / 2 + offset(for: slot),
+                            y: railHeight / 2
+                        )
                 }
             }
-            .frame(height: ShelfInstantActionLayout.entryHitDiameter)
+            .frame(width: panelWidth, height: railHeight)
 
             // Glyphs stay outside the glass compositor in this transparent child panel.
             ZStack {
                 ForEach(slots) { slot in
+                    let isSlotHovered = isExpanded && hoveredSlotIndex == slot.index
                     Image(systemName: slot.action.symbolName)
-                        .font(.system(size: 13, weight: .medium))
-                        .foregroundStyle(iconColor)
+                        .font(.system(size: 13.5, weight: .semibold))
+                        .foregroundStyle(
+                            isSlotHovered && slot.isAvailable ? accent : iconColor
+                        )
+                        .scaleEffect(
+                            isExpanded
+                                ? (isSlotHovered && !reduceMotion ? 1.12 : 1.0)
+                                : (reduceMotion ? 1.0 : 0.58)
+                        )
                         .opacity(isExpanded ? (slot.isAvailable ? 1 : 0.34) : 0)
-                        .offset(x: offset(for: slot))
+                        .offset(
+                            x: offset(for: slot),
+                            y: isSlotHovered && !reduceMotion ? -1.0 : 0
+                        )
                 }
+
                 Image(systemName: "bolt.fill")
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(Color.accentColor)
+                    .font(.system(size: 13.5, weight: .semibold))
+                    .foregroundStyle(accent)
+                    .scaleEffect(
+                        isExpanded
+                            ? (reduceMotion ? 1.0 : 0.45)
+                            : (isEntryHovered && !reduceMotion ? 1.10 : 1.0)
+                    )
+                    .rotationEffect(.degrees(isExpanded && !reduceMotion ? -22 : 0))
                     .opacity(isExpanded || slots.isEmpty ? 0 : 1)
             }
-            .frame(height: ShelfInstantActionLayout.entryHitDiameter)
+            .frame(width: panelWidth, height: railHeight)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
 
-            Button(action: expand) {
-                Circle().fill(.clear)
-                    .frame(
-                        width: ShelfInstantActionLayout.entryHitDiameter,
-                        height: ShelfInstantActionLayout.entryHitDiameter
-                    )
-                    .contentShape(.circle)
+            if !isExpanded && !slots.isEmpty {
+                // Generous full-height hit zone spanning the top gap and collapsed orb,
+                // using non-zero 8-bit alpha so macOS WindowServer always delivers hover events.
+                Button(action: expand) {
+                    Capsule(style: .continuous)
+                        .fill(Color.black.opacity(0.01))
+                        .frame(width: 84, height: panelHeight)
+                        .contentShape(Capsule(style: .continuous))
+                }
+                .buttonStyle(.plain)
+                .onHover { hovering in
+                    isEntryHovered = hovering
+                    if hovering { expand() }
+                }
+                .help("Instant Actions")
+                .accessibilityLabel("Show Instant Actions")
             }
-            .buttonStyle(ShelfControlButtonStyle())
-            .allowsHitTesting(!isExpanded && !slots.isEmpty)
-            .accessibilityHidden(isExpanded || slots.isEmpty)
-            .onHover { hovering in
-                isEntryHovered = hovering
-                if hovering { expand() }
-            }
-            .help("Instant Actions")
-            .accessibilityLabel("Show Instant Actions")
         }
         .frame(
-            width: ShelfInstantActionLayout.panel.width,
-            height: ShelfInstantActionLayout.panel.height,
+            width: panelWidth,
+            height: panelHeight,
             alignment: .bottom
         )
         .animation(railAnimation, value: isExpanded)
-        .animation(.easeOut(duration: 0.14), value: hoveredSlotIndex)
+        .animation(hoverSpring, value: hoveredSlotIndex)
+        .animation(hoverSpring, value: isEntryHovered)
         .contentShape(.rect)
         .onHover { hovering in
             collapseTask?.cancel()
@@ -116,7 +167,7 @@ struct InstantActionsRailView: View {
             guard !hovering else { return }
             collapseTask = Task { @MainActor in
                 do {
-                    try await Task.sleep(for: .milliseconds(160))
+                    try await Task.sleep(for: .milliseconds(220))
                 } catch { return }
                 guard !Task.isCancelled else { return }
                 hoveredSlotIndex = nil
@@ -141,15 +192,23 @@ struct InstantActionsRailView: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Instant Actions")
+        .tint(accent)
+        .preferredColorScheme(appearanceMode.preferredColorScheme)
+        .environment(\.hydrogenAccent, accent)
+        .environment(\.hydrogenReduceMotion, reduceMotion)
         .environment(languageController)
         .environment(\.locale, languageController.locale)
     }
 
     private func actionButton(_ slot: InstantActionSlot) -> some View {
         let isHovered = isExpanded ? hoveredSlotIndex == slot.index : isEntryHovered
-        let diameter = isExpanded
-            ? ShelfInstantActionLayout.actionDiameter
-            : ShelfInstantActionLayout.entryVisibleDiameter
+        let diameter = CGFloat(
+            isExpanded
+                ? ShelfInstantActionLayout.actionDiameter
+                : ShelfInstantActionLayout.entryVisibleDiameter
+        )
+        let hitDiameter = CGFloat(ShelfInstantActionLayout.entryHitDiameter)
+
         return Button {
             guard isExpanded, slot.isAvailable else { return }
             hoveredSlotIndex = nil
@@ -159,37 +218,57 @@ struct InstantActionsRailView: View {
                 onAction(slot.action)
             }
         } label: {
-            Circle()
-                .fill(.clear)
-                .frame(width: diameter, height: diameter)
-                .background {
-                    if reduceTransparency {
-                        Circle().fill(Color(nsColor: .windowBackgroundColor))
-                            .overlay { Circle().stroke(.primary.opacity(0.35), lineWidth: 1) }
+            ZStack {
+                // Non-zero 8-bit alpha hit layer prevents macOS WindowServer hover fall-through
+                // across the interior of the transparent glass circle.
+                Circle()
+                    .fill(Color.black.opacity(0.01))
+                    .frame(width: hitDiameter, height: hitDiameter)
+
+                Circle()
+                    .fill(
+                        isHovered && slot.isAvailable && !reduceTransparency
+                            ? accent.opacity(resolvedColorScheme == .dark ? 0.14 : 0.09)
+                            : .clear
+                    )
+                    .frame(width: diameter, height: diameter)
+                    .background {
+                        if reduceTransparency {
+                            Circle().fill(Color(nsColor: .windowBackgroundColor))
+                                .overlay { Circle().stroke(.primary.opacity(0.35), lineWidth: 1) }
+                        }
                     }
-                }
-                .overlay {
-                    if !reduceTransparency {
-                        // A quiet rim stays readable on a white page without
-                        // tinting the whole glass surface into an opaque disk.
-                        Circle()
-                            .strokeBorder(.primary.opacity(isHovered ? 0.14 : 0.09), lineWidth: 0.5)
-                            .shadow(color: .black.opacity(0.10), radius: 2.5, y: 1)
-                            .overlay {
-                                Circle().strokeBorder(
-                                    LinearGradient(
-                                        colors: [.white.opacity(0.9), .clear, .white.opacity(0.35)],
-                                        startPoint: .topLeading,
-                                        endPoint: .bottomTrailing
-                                    ),
-                                    lineWidth: 0.75
+                    .overlay {
+                        if !reduceTransparency {
+                            Circle()
+                                .strokeBorder(
+                                    isHovered && slot.isAvailable
+                                        ? accent.opacity(resolvedColorScheme == .dark ? 0.54 : 0.44)
+                                        : Color.primary.opacity(0.09),
+                                    lineWidth: isHovered && slot.isAvailable ? 0.9 : 0.5
                                 )
-                            }
+                                .shadow(color: .black.opacity(0.10), radius: 2.5, y: 1)
+                                .overlay {
+                                    Circle().strokeBorder(
+                                        LinearGradient(
+                                            colors: [
+                                                .white.opacity(resolvedColorScheme == .dark ? 0.42 : 0.90),
+                                                .clear,
+                                                .white.opacity(resolvedColorScheme == .dark ? 0.16 : 0.35)
+                                            ],
+                                            startPoint: .topLeading,
+                                            endPoint: .bottomTrailing
+                                        ),
+                                        lineWidth: 0.75
+                                    )
+                                }
+                        }
                     }
-                }
-                .contentShape(.circle)
+            }
+            .frame(width: hitDiameter, height: hitDiameter)
+            .contentShape(.circle)
         }
-        .buttonStyle(ShelfControlButtonStyle())
+        .buttonStyle(ShelfControlButtonStyle(hoverScale: 1.045, pressedScale: 0.90, hoverLift: -1.0))
         .opacity(isExpanded ? (slot.isAvailable ? 1 : 0.34) : (slot.index == 0 ? 1 : 0))
         .disabled(isExpanded && !slot.isAvailable)
         .allowsHitTesting(isExpanded)
@@ -236,12 +315,15 @@ struct InstantActionsRailView: View {
     }
 
     private var isExpanded: Bool { store.isInstantActionsPresented && !slots.isEmpty }
-    private var iconColor: Color { colorScheme == .dark ? .white.opacity(0.92) : .black.opacity(0.78) }
+    private var iconColor: Color { resolvedColorScheme == .dark ? .white.opacity(0.92) : .black.opacity(0.78) }
     private var reduceMotion: Bool {
         reduceShelfMotion || systemReduceMotion || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
     }
     private var railAnimation: Animation? {
-        reduceMotion ? nil : .easeInOut(duration: ShelfInstantActionLayout.animationDuration)
+        reduceMotion ? nil : .spring(duration: 0.28, bounce: 0.18)
+    }
+    private var hoverSpring: Animation? {
+        reduceMotion ? nil : .spring(response: 0.22, dampingFraction: 0.74)
     }
 }
 
@@ -303,7 +385,7 @@ final class InstantActionGlassView: NSGlassEffectContainerView {
             : ShelfInstantActionLayout.entryVisibleDiameter
         NSAnimationContext.runAnimationGroup { context in
             context.duration = animated ? ShelfInstantActionLayout.animationDuration : 0
-            context.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+            context.timingFunction = CAMediaTimingFunction(controlPoints: 0.22, 1.0, 0.36, 1.0)
             for (index, surface) in surfaces.enumerated() {
                 let offset = ShelfInstantActionLayout.horizontalOffset(
                     index: index, buttonCount: itemCount, isExpanded: expanded

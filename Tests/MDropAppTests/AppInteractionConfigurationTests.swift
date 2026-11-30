@@ -128,7 +128,6 @@ struct AppInteractionConfigurationTests {
         #expect(ShelfKeyboardCommand.close.canHandleWhileEditingText)
         #expect(ShelfKeyboardCommand.dismiss.canHandleWhileEditingText)
         #expect(!ShelfKeyboardCommand.actionMenu.canHandleWhileEditingText)
-        #expect(!ShelfKeyboardCommand.toggleDetail.canHandleWhileEditingText)
         #expect(!ShelfKeyboardCommand.quickLook.canHandleWhileEditingText)
         #expect(!ShelfKeyboardCommand.delete.canHandleWhileEditingText)
         #expect(!ShelfKeyboardCommand.selectAll.canHandleWhileEditingText)
@@ -188,7 +187,6 @@ struct AppInteractionConfigurationTests {
         let hostingView = NSHostingView(
             rootView: CompactStackedShelfView(
                 store: store,
-                onExpand: {},
                 onDock: {},
                 onQuickLook: {},
                 onAddClipboard: {},
@@ -286,7 +284,7 @@ struct AppInteractionConfigurationTests {
         )
     }
 
-    @Test("App bundle prohibits overlapping MDrop instances")
+    @Test("App bundle prohibits overlapping Hydrogen instances")
     func appBundleProhibitsOverlappingInstances() throws {
         let repositoryRoot = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()
@@ -328,7 +326,7 @@ struct AppInteractionConfigurationTests {
         let service = try #require(services.first)
 
         #expect(service["NSMessage"] as? String == "addToShelf")
-        #expect(service["NSPortName"] as? String == "MDrop")
+        #expect(service["NSPortName"] as? String == "Hydrogen")
         #expect(service["NSRequiredContext"] as? [String: Any] != nil)
         #expect(
             Set(service["NSSendTypes"] as? [String] ?? [])
@@ -460,50 +458,6 @@ struct AppInteractionConfigurationTests {
         )
     }
 
-    @Test("Outside clicks only collapse a settled detail shelf")
-    func detailAutoClosePreference() {
-        #expect(
-            ShelfPanelController.shouldAutoCloseDetail(
-                state: .detail,
-                isTransitioning: false,
-                preferenceEnabled: true,
-                isClickInsideCurrentPanel: false
-            )
-        )
-        #expect(
-            !ShelfPanelController.shouldAutoCloseDetail(
-                state: .compact,
-                isTransitioning: false,
-                preferenceEnabled: true,
-                isClickInsideCurrentPanel: false
-            )
-        )
-        #expect(
-            !ShelfPanelController.shouldAutoCloseDetail(
-                state: .detail,
-                isTransitioning: true,
-                preferenceEnabled: true,
-                isClickInsideCurrentPanel: false
-            )
-        )
-        #expect(
-            !ShelfPanelController.shouldAutoCloseDetail(
-                state: .detail,
-                isTransitioning: false,
-                preferenceEnabled: false,
-                isClickInsideCurrentPanel: false
-            )
-        )
-        #expect(
-            !ShelfPanelController.shouldAutoCloseDetail(
-                state: .detail,
-                isTransitioning: false,
-                preferenceEnabled: true,
-                isClickInsideCurrentPanel: true
-            )
-        )
-    }
-
     @Test("Instant Actions stays attached below the shelf")
     func instantActionsAccessoryFrame() {
         let shelfFrame = CGRect(x: 100, y: 300, width: 198, height: 207)
@@ -592,16 +546,16 @@ struct AppInteractionConfigurationTests {
         #expect(child.frame.midX == controller.panel.frame.midX)
         #expect(child.frame.maxY == controller.panel.frame.minY)
 
-        let detailFrame = CGRect(
-            x: controller.panel.frame.midX - 200,
-            y: controller.panel.frame.midY - 103.5,
-            width: 400,
-            height: 207
+        let dockedFrame = CGRect(
+            x: 0,
+            y: controller.panel.frame.minY,
+            width: 92,
+            height: 250
         )
         controller.beginLayoutTransition(
-            to: .detail,
-            dockedEdge: nil,
-            targetFrame: detailFrame,
+            to: .docked,
+            dockedEdge: .left,
+            targetFrame: dockedFrame,
             timing: .init(
                 frameDuration: 0,
                 contentFadeDuration: 0.12,
@@ -609,19 +563,43 @@ struct AppInteractionConfigurationTests {
                 completionDelay: 0
             )
         )
-        let transitionID = try #require(
+        let dockTransitionID = try #require(
             controller.store.layoutTransitionID
         )
-        #expect(child.isVisible)
-        #expect(child.ignoresMouseEvents)
         #expect(controller.panel.childWindows?.isEmpty ?? true)
-        #expect(child.parent == nil)
+        #expect(!child.isVisible)
 
-        controller.completeLayoutFadeOut(for: transitionID)
-        controller.layoutTargetDidMount(for: transitionID)
-        controller.completeLayoutFadeIn(for: transitionID)
+        controller.completeLayoutFadeOut(for: dockTransitionID)
+        controller.layoutTargetDidMount(for: dockTransitionID)
+        controller.completeLayoutFadeIn(for: dockTransitionID)
+        #expect(controller.store.shelf.presentationState == .docked)
+        #expect(controller.panel.childWindows?.isEmpty ?? true)
 
-        #expect(controller.store.shelf.presentationState == .detail)
+        let compactFrame = CGRect(
+            x: 300,
+            y: 300,
+            width: 198,
+            height: 207
+        )
+        controller.beginLayoutTransition(
+            to: .compact,
+            dockedEdge: nil,
+            targetFrame: compactFrame,
+            timing: .init(
+                frameDuration: 0,
+                contentFadeDuration: 0.12,
+                contentSwapDelay: 0.12,
+                completionDelay: 0
+            )
+        )
+        let undockTransitionID = try #require(
+            controller.store.layoutTransitionID
+        )
+        controller.completeLayoutFadeOut(for: undockTransitionID)
+        controller.layoutTargetDidMount(for: undockTransitionID)
+        controller.completeLayoutFadeIn(for: undockTransitionID)
+
+        #expect(controller.store.shelf.presentationState == .compact)
         #expect(controller.panel.childWindows?.first === child)
         #expect(child.isVisible)
         #expect(!child.ignoresMouseEvents)
@@ -708,18 +686,18 @@ struct AppInteractionConfigurationTests {
         )
 
         let transitionID = store.beginLayoutTransition(
-            to: .detail,
+            to: .docked,
             sourceSize: CGSize(width: 198, height: 207),
-            targetSize: CGSize(width: 400, height: 207),
+            targetSize: CGSize(width: 92, height: 250),
             contentFadeDuration: 0.12
         )
 
         #expect(store.isLayoutTransitioning)
         #expect(!store.isLayoutContentVisible)
-        #expect(store.pendingPresentationState == .detail)
+        #expect(store.pendingPresentationState == .docked)
         #expect(store.shelf.presentationState == .compact)
         #expect(store.layoutSourceSize == CGSize(width: 198, height: 207))
-        #expect(store.layoutTargetSize == CGSize(width: 400, height: 207))
+        #expect(store.layoutTargetSize == CGSize(width: 92, height: 250))
         #expect(store.layoutContentFadeDuration == 0.12)
         #expect(
             !store.revealLayoutContent(for: UUID())
@@ -755,13 +733,13 @@ struct AppInteractionConfigurationTests {
         defer { controller.close() }
 
         controller.beginLayoutTransition(
-            to: .detail,
-            dockedEdge: nil,
+            to: .docked,
+            dockedEdge: .left,
             targetFrame: CGRect(
-                x: 300,
+                x: 0,
                 y: 300,
-                width: 400,
-                height: 207
+                width: 92,
+                height: 250
             ),
             timing: .init(
                 frameDuration: 0,
@@ -776,14 +754,14 @@ struct AppInteractionConfigurationTests {
 
         #expect(controller.store.shelf.presentationState == .compact)
         #expect(
-            controller.store.pendingPresentationState == .detail
+            controller.store.pendingPresentationState == .docked
         )
 
         controller.completeLayoutFadeOut(for: UUID())
         #expect(controller.store.shelf.presentationState == .compact)
 
         controller.completeLayoutFadeOut(for: transitionID)
-        #expect(controller.store.shelf.presentationState == .detail)
+        #expect(controller.store.shelf.presentationState == .docked)
         #expect(!controller.store.isLayoutContentVisible)
 
         controller.layoutTargetDidMount(for: transitionID)

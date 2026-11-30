@@ -61,8 +61,8 @@ final class ShelfCoordinator {
             do {
                 let items = try await ingestQueue.ingest(representations)
                 guard let panel = panels[shelfID] else { return }
-                panel.store.append(items)
-                panel.store.confirmDrop(count: items.count)
+                let addedCount = panel.store.append(items)
+                panel.store.confirmDrop(count: addedCount)
                 panel.refreshSize()
                 persistVisible()
             } catch {
@@ -76,6 +76,9 @@ final class ShelfCoordinator {
         var shelf = panel.store.shelf
         shelf.modifiedAt = .now
         panel.close()
+        if panels.isEmpty {
+            ThumbnailService.shared.clearCache()
+        }
         persistenceRevision += 1
         let revision = persistenceRevision
         let visible = panels.values.map(\.store.shelf)
@@ -101,9 +104,21 @@ final class ShelfCoordinator {
     }
 
     func openLastShelf() {
-        guard let shelf = recent.first else { return }
+        guard let shelf = Self.lastClosedShelf(
+            in: recent,
+            visibleShelfIDs: Set(panels.keys)
+        ) else { return }
         show(shelf)
         persistVisible()
+    }
+
+    static func lastClosedShelf(
+        in recent: [ShelfRecord],
+        visibleShelfIDs: Set<UUID>
+    ) -> ShelfRecord? {
+        recent
+            .filter { !visibleShelfIDs.contains($0.id) }
+            .max { $0.modifiedAt < $1.modifiedAt }
     }
 
     func shelvesForMenu() -> [ShelfRecord] {

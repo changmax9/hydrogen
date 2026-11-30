@@ -81,16 +81,16 @@ struct LocalizationCatalogTests {
             "Privacy & Legal",
             "Privacy",
             "Disclaimer",
-            "Please read before using MDrop.",
+            "Please read before using Hydrogen.",
             "Independent Project",
-            "MDrop is an independent project and is not affiliated with, endorsed by, sponsored by, or officially associated with any company, organization, product, or service.",
+            "Hydrogen is an independent project and is not affiliated with, endorsed by, sponsored by, or officially associated with any company, organization, product, or service.",
             "Learning & Knowledge Exchange Only",
-            "MDrop is provided solely for learning, research, and knowledge-sharing purposes.",
+            "Hydrogen is provided solely for learning, research, and knowledge-sharing purposes.",
             "Use at Your Own Risk",
-            "MDrop is provided “as is.” You use it at your own risk. To the fullest extent permitted by law, the developer and contributors are not liable for data loss, file damage, indirect loss, disputes, or other consequences arising from its use.",
+            "Hydrogen is provided “as is.” You use it at your own risk. To the fullest extent permitted by law, the developer and contributors are not liable for data loss, file damage, indirect loss, disputes, or other consequences arising from its use.",
             "About",
             "Settings…",
-            "Quit MDrop"
+            "Quit Hydrogen"
         ])
 
         #expect(required.isSubset(of: keys))

@@ -39,18 +39,37 @@ struct ShelfMarqueeText: View {
                 )
                 .compositingGroup()
                 .mask {
-                    Rectangle()
+                    if metrics.travelDistance > 0 {
+                        let fadesLeading = offset < -0.5
+                        let fadesTrailing = offset > -CGFloat(metrics.travelDistance) + 0.5
+                        LinearGradient(
+                            stops: [
+                                .init(color: fadesLeading ? .clear : .black, location: 0),
+                                .init(color: .black, location: 0.08),
+                                .init(color: .black, location: 0.90),
+                                .init(color: fadesTrailing ? .clear : .black, location: 1)
+                            ],
+                            startPoint: .leading,
+                            endPoint: .trailing
+                        )
                         .frame(
                             width: viewportWidth,
                             height: viewportHeight
                         )
+                    } else {
+                        Rectangle()
+                            .frame(
+                                width: viewportWidth,
+                                height: viewportHeight
+                            )
+                    }
                 }
                 .task(id: animationID) {
                     await runMarquee()
                 }
             }
         }
-        .font(.system(size: 13, weight: .regular))
+        .font(.system(size: 12, weight: .semibold, design: .rounded))
         .accessibilityLabel(text)
     }
 

@@ -3,13 +3,13 @@
 import PackageDescription
 
 let package = Package(
-    name: "MDrop",
+    name: "Hydrogen",
     platforms: [
         .macOS(.v26)
     ],
     products: [
         .library(name: "MDropCore", targets: ["MDropCore"]),
-        .executable(name: "MDrop", targets: ["MDropApp"]),
+        .executable(name: "Hydrogen", targets: ["MDropApp"]),
         .executable(name: "MDropHarness", targets: ["MDropHarness"])
     ],
     dependencies: [
