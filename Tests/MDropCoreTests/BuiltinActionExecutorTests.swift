@@ -162,6 +162,27 @@ struct FileActionRegressionTests {
         #expect(try FileManager.default.contentsOfDirectory(atPath: directory.path) == ["Notes.txt"])
     }
 
+    @Test("A failed compressor leaves the existing ZIP untouched")
+    func archiveReplacementFailure() async throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let zip = directory.appending(path: "Archive.zip")
+        let request = ActionRequest(items: [.text("original")], parameters: ["destination": .url(zip)])
+        _ = try await BuiltinActionExecutor().run(.createArchive, request: request)
+        let oldBytes = try Data(contentsOf: zip)
+        await #expect(throws: ActionExecutionError.self) {
+            _ = try await BuiltinActionExecutor(archiveTool: URL(filePath: "/usr/bin/false"))
+                .run(.createArchive, request: request)
+        }
+        #expect(try Data(contentsOf: zip) == oldBytes)
+        _ = try await BuiltinActionExecutor().run(.createArchive, request: ActionRequest(
+            items: [.text("replacement")], parameters: ["destination": .url(zip)]
+        ))
+        #expect(try Data(contentsOf: zip) != oldBytes)
+        #expect(try FileManager.default.contentsOfDirectory(atPath: directory.path) == ["Archive.zip"])
+    }
+
     @Test("ZIP preserves file contents when generated text and link names collide")
     func archiveNameCollisions() async throws {
         let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)

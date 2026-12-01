@@ -53,6 +53,7 @@ struct InstantActionsRailView: View {
     @AppStorage(AppPreferences.instantActionSlot4Key)
     private var slot4 = AppPreferences.defaultInstantActionIDs[3].rawValue
     @Environment(\.colorScheme) private var systemColorScheme
+    @Environment(\.colorSchemeContrast) private var colorSchemeContrast
     @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
     @State private var languageController = AppLanguageController.shared
     @State private var hoveredSlotIndex: Int?
@@ -83,7 +84,7 @@ struct InstantActionsRailView: View {
             // across gaps between the 4 orbs never falls through to the window behind.
             if isExpanded {
                 Capsule(style: .continuous)
-                    .fill(Color.black.opacity(0.01))
+                    .fill(Color.white.opacity(0.01))
                     .frame(width: panelWidth, height: panelHeight)
             }
 
@@ -139,7 +140,7 @@ struct InstantActionsRailView: View {
                 // using non-zero 8-bit alpha so macOS WindowServer always delivers hover events.
                 Button(action: expand) {
                     Capsule(style: .continuous)
-                        .fill(Color.black.opacity(0.01))
+                        .fill(Color.white.opacity(0.01))
                         .frame(width: 84, height: panelHeight)
                         .contentShape(Capsule(style: .continuous))
                 }
@@ -222,13 +223,13 @@ struct InstantActionsRailView: View {
                 // Non-zero 8-bit alpha hit layer prevents macOS WindowServer hover fall-through
                 // across the interior of the transparent glass circle.
                 Circle()
-                    .fill(Color.black.opacity(0.01))
+                    .fill(Color.white.opacity(0.01))
                     .frame(width: hitDiameter, height: hitDiameter)
 
                 Circle()
                     .fill(
                         isHovered && slot.isAvailable && !reduceTransparency
-                            ? accent.opacity(resolvedColorScheme == .dark ? 0.14 : 0.09)
+                            ? accent.opacity(resolvedColorScheme == .dark ? 0.14 : 0.08)
                             : .clear
                     )
                     .frame(width: diameter, height: diameter)
@@ -240,14 +241,25 @@ struct InstantActionsRailView: View {
                     }
                     .overlay {
                         if !reduceTransparency {
+                            let restingStrokeOpacity = colorSchemeContrast == .increased
+                                ? 0.35
+                                : (resolvedColorScheme == .dark
+                                    ? ShelfChromeStyle.controlOutlineOpacityDark
+                                    : ShelfChromeStyle.controlOutlineOpacityLight)
                             Circle()
                                 .strokeBorder(
                                     isHovered && slot.isAvailable
-                                        ? accent.opacity(resolvedColorScheme == .dark ? 0.54 : 0.44)
-                                        : Color.primary.opacity(0.09),
-                                    lineWidth: isHovered && slot.isAvailable ? 0.9 : 0.5
+                                        ? accent.opacity(resolvedColorScheme == .dark ? 0.42 : 0.34)
+                                        : Color.primary.opacity(restingStrokeOpacity),
+                                    lineWidth: isHovered && slot.isAvailable
+                                        ? 0.9
+                                        : (colorSchemeContrast == .increased ? 1.0 : 0.5)
                                 )
-                                .shadow(color: .black.opacity(0.10), radius: 2.5, y: 1)
+                                .shadow(
+                                    color: .black.opacity(resolvedColorScheme == .dark ? 0.10 : 0.05),
+                                    radius: 2,
+                                    y: 0.75
+                                )
                                 .overlay {
                                     Circle().strokeBorder(
                                         LinearGradient(
@@ -315,7 +327,9 @@ struct InstantActionsRailView: View {
     }
 
     private var isExpanded: Bool { store.isInstantActionsPresented && !slots.isEmpty }
-    private var iconColor: Color { resolvedColorScheme == .dark ? .white.opacity(0.92) : .black.opacity(0.78) }
+    private var iconColor: Color {
+        resolvedColorScheme == .dark ? .white.opacity(0.78) : .black.opacity(0.58)
+    }
     private var reduceMotion: Bool {
         reduceShelfMotion || systemReduceMotion || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
     }
@@ -350,7 +364,7 @@ final class InstantActionGlassView: NSGlassEffectContainerView {
             surface.tintColor = NSColor(name: nil) { appearance in
                 appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
                     ? NSColor.white.withAlphaComponent(0.06)
-                    : NSColor.white.withAlphaComponent(0.28)
+                    : NSColor.white.withAlphaComponent(0.36)
             }
             // SwiftUI already supplies hover/press feedback; AppKit's interactive
             // material would darken the hovered circle a second time.

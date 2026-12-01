@@ -3,6 +3,7 @@ import MDropCore
 
 @MainActor
 final class ShelfActionController {
+    private var runningActionID: UUID?
     private let executor = BuiltinActionExecutor()
     private let ingestService = DragIngestService(stagingDirectory: AppPaths.staging)
 
@@ -45,15 +46,19 @@ final class ShelfActionController {
             break
         }
 
+        let actionID = UUID()
+        runningActionID = actionID
         store.actionProgress = 0
         store.cancelAction = nil
         Task {
+            defer { runningActionID = nil }
             do {
                 let result = try await executor.run(
                     action,
                     request: ActionRequest(items: items, parameters: parameters),
                     progress: { value in
                         Task { @MainActor in
+                            guard self.runningActionID == actionID else { return }
                             store.actionProgress = value
                         }
                     }
@@ -81,7 +86,7 @@ final class ShelfActionController {
         return store.shelf.items.filter { store.selectedItemIDs.contains($0.id) }
     }
 
-    private func apply(
+    func apply(
         _ result: ActionResult,
         action: BuiltinActionID,
         originalItems: [ShelfItemRecord],
@@ -92,13 +97,23 @@ final class ShelfActionController {
             NSPasteboard.general.setString(clipboardText, forType: .string)
         }
 
+        let failedIDs = Set(result.moveFailures.map(\.itemID))
         if action == .moveTo || action == .rename || action == .moveToTrash {
-            store.remove(Set(originalItems.map(\.id)))
+            let completed = Set(originalItems.map(\.id)).subtracting(failedIDs)
+            if !completed.isEmpty { store.remove(completed) }
         }
 
         if !result.createdFiles.isEmpty {
             let newItems = try? ingestService.ingest(result.createdFiles.map(DropRepresentation.file))
             store.append(newItems ?? [])
+        }
+        if !result.moveFailures.isEmpty {
+            store.selectedItemIDs = failedIDs.intersection(store.shelf.items.map(\.id))
+            let summary = AppLocalization.format(
+                "Moved: %lld. Still to move: %lld.", result.createdFiles.count, failedIDs.count
+            )
+            let details = result.moveFailures.map { "\($0.filename) — \($0.reason)" }
+            store.errorMessage = ([summary] + details).joined(separator: "\n")
         }
     }
 

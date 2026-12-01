@@ -17,7 +17,7 @@ struct UpdateConfigurationTests {
             UpdateConfiguration.feedURL
                 == URL(
                     string:
-                        "https://raw.githubusercontent.com/changmax9/MDrop/main/appcast.xml"
+                        "https://raw.githubusercontent.com/changmax9/hydrogen/main/appcast.xml"
                 )
         )
     }
@@ -62,8 +62,16 @@ struct UpdateConfigurationTests {
 
         #expect(info.contains("$(MARKETING_VERSION)"))
         #expect(info.contains("$(CURRENT_PROJECT_VERSION)"))
-        #expect(project.contains("MARKETING_VERSION = 0.3.0;"))
-        #expect(project.contains("CURRENT_PROJECT_VERSION = 6;"))
+        let config = try String(contentsOf: repositoryRoot.appending(path: "Config/Version.xcconfig"), encoding: .utf8)
+        #expect(project.components(separatedBy: "baseConfigurationReference = ").count == 3)
+        #expect(!project.contains("MARKETING_VERSION ="))
+        let settings = Dictionary(uniqueKeysWithValues: config.split(separator: "\n").map {
+            let pair = $0.split(separator: "=", maxSplits: 1)
+            return (String(pair[0]), String(pair[1]))
+        })
+        let version = try #require(settings["MARKETING_VERSION"])
+        #expect(FileManager.default.fileExists(atPath: repositoryRoot.appending(path: "Resources/ReleaseNotes-\(version).json").path))
+        #expect((Int(settings["CURRENT_PROJECT_VERSION"] ?? "") ?? 0) > 6)
     }
 
     @Test("SwiftPM release bundle can load the embedded framework")

@@ -79,7 +79,7 @@ struct ShelfVisualPolishTests {
         )
         let normalizedSource = source.filter { !$0.isWhitespace }
         let glassMarker =
-            ".glassEffect(.regular,in:.rect(cornerRadius:animatedCornerRadius))"
+            "HydrogenGlassBackdrop(shape:RoundedRectangle(cornerRadius:animatedCornerRadius,style:.continuous),"
         let glassRange = try #require(
             normalizedSource.range(of: glassMarker)
         )
@@ -100,6 +100,60 @@ struct ShelfVisualPolishTests {
             )
         )
         #expect(rootGlassSurface.contains("RoundedRectangle"))
+    }
+
+    @Test("Title pill keeps marquee text outside the capsule glass compositor")
+    func titlePillKeepsMarqueeOutsideGlassCompositor() throws {
+        let source = try String(
+            contentsOf: repositoryRoot.appending(
+                path: "Sources/MDropApp/Views/CompactStackedShelfView.swift"
+            ),
+            encoding: .utf8
+        )
+        let normalizedSource = source.filter { !$0.isWhitespace }
+        let pillStart = try #require(
+            normalizedSource.range(of: "privatevartitlePill:someView")
+        )
+        let pillEnd = try #require(
+            normalizedSource.range(
+                of: "privatevarlabel:String",
+                range: pillStart.upperBound..<normalizedSource.endIndex
+            )
+        )
+        let pillBody = normalizedSource[pillStart.lowerBound..<pillEnd.lowerBound]
+        #expect(pillBody.contains(".background{ZStack{Color.clear.modifier(ShelfGlassSurface(shape:Capsule(),"))
+        #expect(!pillBody.contains(").modifier(ShelfGlassSurface("))
+    }
+
+    @Test("Shelf chevron uses native Menu expanding from the button and opens customization below")
+    func shelfMenuUsesNativeMenuAndCustomizationDropsBelow() throws {
+        let source = try String(
+            contentsOf: repositoryRoot.appending(
+                path: "Sources/MDropApp/Views/CompactStackedShelfView.swift"
+            ),
+            encoding: .utf8
+        )
+        let normalizedSource = source.filter { !$0.isWhitespace }
+        let menuStart = try #require(
+            normalizedSource.range(of: "privatevarmenuButton:someView")
+        )
+        let menuEnd = try #require(
+            normalizedSource.range(
+                of: "privatevarthumbnailStack:someView",
+                range: menuStart.upperBound..<normalizedSource.endIndex
+            )
+        )
+        let menuBody = normalizedSource[menuStart.lowerBound..<menuEnd.lowerBound]
+        #expect(menuBody.contains("Menu{ShelfMenuContent("))
+        #expect(menuBody.contains(".menuStyle(.button)"))
+        #expect(menuBody.contains(".menuIndicator(.hidden)"))
+        #expect(!menuBody.contains("ShelfActionsPopoverView"))
+        #expect(
+            menuBody.contains(
+                ".popover(isPresented:$store.isCustomizationPresented,attachmentAnchor:.rect(.bounds),arrowEdge:.top)"
+            )
+        )
+        #expect(!normalizedSource.contains("arrowEdge:.bottom"))
     }
 
     @Test("Chrome depth stays restrained")

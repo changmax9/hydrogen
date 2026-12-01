@@ -24,7 +24,6 @@ struct CompactStackedShelfView: View {
     @Environment(\.hydrogenAccent) private var accent
     @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
     @State private var isHovering = false
-    @State private var isMenuPresented = false
     @State private var isDraggingItems = false
     @State private var collectionKind: ItemCollectionKind = .mixed
 
@@ -84,7 +83,6 @@ struct CompactStackedShelfView: View {
         .animation(stackAnimation, value: store.shelf.items)
         .animation(dragChromeAnimation, value: isDraggingItems)
         .onDisappear {
-            isMenuPresented = false
             isDraggingItems = false
         }
         .task(id: store.shelf.items) {
@@ -100,7 +98,7 @@ struct CompactStackedShelfView: View {
 
     private var topChromeOpacity: Double {
         if isDraggingItems { return 0.18 }
-        return isShelfHovered || isMenuPresented || store.isCustomizationPresented ? 1.0 : 0.80
+        return isShelfHovered || store.isCustomizationPresented ? 1.0 : 0.80
     }
 
     private var closeButton: some View {
@@ -113,35 +111,38 @@ struct CompactStackedShelfView: View {
     }
 
     private var menuButton: some View {
-        Button {
-            isMenuPresented.toggle()
-        } label: {
-            ShelfCircleControlLabel(
-                systemName: "chevron.down",
-                iconRotationDegrees: isMenuPresented ? 180 : 0
-            )
-        }
-        .buttonStyle(ShelfControlButtonStyle())
-        .help(AppLocalization.string("Shelf Actions"))
-        .accessibilityLabel(AppLocalization.string("Shelf Actions"))
-        .popover(isPresented: $isMenuPresented, arrowEdge: .bottom) {
-            ShelfActionsPopoverView(
+        Menu {
+            ShelfMenuContent(
                 store: store,
                 onDock: onDock,
                 onQuickLook: onQuickLook,
                 onAddClipboard: onAddClipboard,
                 onRevealInFinder: onRevealInFinder,
                 onAction: onAction,
-                onChange: onChange,
-                dismiss: { isMenuPresented = false }
+                onChange: onChange
+            )
+        } label: {
+            ShelfCircleControlLabel(
+                systemName: "chevron.down"
             )
         }
-        .background {
-            Color.clear
-                .allowsHitTesting(false)
-                .popover(isPresented: $store.isCustomizationPresented, arrowEdge: .bottom) {
-                    ShelfCustomizationView(store: store, onChange: onChange)
-                }
+        .menuStyle(.button)
+        .buttonStyle(ShelfControlButtonStyle())
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .frame(
+            width: ShelfMotionProfile.reference.controlDiameter,
+            height: ShelfMotionProfile.reference.controlDiameter
+        )
+        .contentShape(.circle)
+        .help(AppLocalization.string("Shelf Actions"))
+        .accessibilityLabel(AppLocalization.string("Shelf Actions"))
+        .popover(
+            isPresented: $store.isCustomizationPresented,
+            attachmentAnchor: .rect(.bounds),
+            arrowEdge: .top
+        ) {
+            ShelfCustomizationView(store: store, onChange: onChange)
         }
     }
 
@@ -286,6 +287,10 @@ struct CompactStackedShelfView: View {
         let isPreviewingAction = store.instantActionPreviewTitle != nil
         let showsLeadingGlyph = isPreviewingAction || store.shelf.isPinned
 
+        let titleInk: Color = colorScheme == .dark
+            ? Color.white.opacity(0.92)
+            : Color.black.opacity(0.88)
+
         return HStack(spacing: 5) {
             if isPreviewingAction {
                 Image(systemName: "bolt.fill")
@@ -305,24 +310,27 @@ struct CompactStackedShelfView: View {
                 viewportWidth: showsLeadingGlyph ? 96 : 112,
                 viewportHeight: 18
             )
-            .foregroundStyle(isPreviewingAction ? accent : .primary)
+            .foregroundStyle(isPreviewingAction ? accent : titleInk)
         }
         .padding(.horizontal, 11)
         .frame(width: 136, height: 28)
         .background {
-            if isPreviewingAction {
-                Capsule(style: .continuous)
-                    .fill(accent.opacity(colorScheme == .dark ? 0.16 : 0.11))
+            ZStack {
+                Color.clear
+                    .modifier(
+                        ShelfGlassSurface(
+                            shape: Capsule(),
+                            interactive: false,
+                            rimIntensity: isPreviewingAction ? 1.0 : 0.78,
+                            rimTint: isPreviewingAction ? accent : nil
+                        )
+                    )
+                if isPreviewingAction {
+                    Capsule(style: .continuous)
+                        .fill(accent.opacity(colorScheme == .dark ? 0.16 : 0.11))
+                }
             }
         }
-        .modifier(
-            ShelfGlassSurface(
-                shape: Capsule(),
-                interactive: false,
-                rimIntensity: isPreviewingAction ? 1.0 : 0.78,
-                rimTint: isPreviewingAction ? accent : nil
-            )
-        )
         .animation(
             reduceMotion ? .easeOut(duration: 0.1) : .spring(duration: 0.22, bounce: 0.12),
             value: isPreviewingAction

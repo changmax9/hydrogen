@@ -16,7 +16,7 @@ struct DropReceiverView: NSViewRepresentable {
 
     func updateNSView(_ view: DropReceiverNSView, context: Context) {
         view.onTargeted = onTargeted
-        view.onDrop = onDrop
+        view.onDrop = { items, _ in onDrop(items) }
         view.onImportingChanged = onImportingChanged
         view.onError = onError
     }
@@ -26,7 +26,7 @@ struct DropReceiverView: NSViewRepresentable {
 class DropReceiverNSView: NSView {
     var onTargeted: ((Bool) -> Void)?
     var onTargetedItemCount: ((Int) -> Void)?
-    var onDrop: (([DropRepresentation]) -> Void)?
+    var onDrop: (([DropRepresentation], CGPoint) -> Void)?
     var onImportingChanged: ((Bool) -> Void)?
     var onError: ((Error) -> Void)?
 
@@ -77,9 +77,12 @@ class DropReceiverNSView: NSView {
     override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
         defer { clearTarget() }
         guard !operation(for: sender).isEmpty else { return false }
+        guard let onDrop else { return false }
+        // Promised files can arrive after the pointer has moved to a different shelf or screen.
+        let point = window?.convertPoint(toScreen: sender.draggingLocation) ?? NSEvent.mouseLocation
         let accepted = DragPasteboardReceiver.perform(
             sender,
-            onDrop: onDrop,
+            onDrop: { onDrop($0, point) },
             onImportingChanged: onImportingChanged,
             onError: onError
         )

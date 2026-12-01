@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 import MDropCore
 import Testing
 @testable import MDropApp
@@ -28,6 +28,36 @@ struct ShelfCoordinatorBehaviorTests {
             in: [olderPinned, newest],
             visibleShelfIDs: [olderPinned.id, newest.id]
         ) == nil)
+    }
+
+    @Test("Consecutive drags append to the visible shelf at that location")
+    func reuseShelfDuringConsecutiveDrags() async throws {
+        _ = NSApplication.shared
+        let screen = try #require(NSScreen.main?.visibleFrame)
+        let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let coordinator = ShelfCoordinator(archiveURL: directory.appending(path: "shelves.json"),
+                                          stagingDirectory: directory)
+        defer { coordinator.closeAll() }
+        let point = CGPoint(x: screen.minX + 115, y: screen.midY)
+        coordinator.presentShelfForDrag(at: point)
+        let id = try #require(coordinator.shelvesForMenu().first?.id)
+        coordinator.presentShelfForDrag(at: point, with: [.text("first")])
+        for _ in 0..<100 where coordinator.shelvesForMenu().first?.items.count != 1 {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        coordinator.presentShelfForDrag(at: point, with: [.text("second")])
+        for _ in 0..<100 where coordinator.shelvesForMenu().first?.items.count != 2 {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        let shelves = coordinator.shelvesForMenu()
+        #expect(shelves.map(\.id) == [id])
+        #expect(shelves.first?.items.map(\.displayName) == ["first", "second"])
+        coordinator.presentShelfForDrag(at: CGPoint(x: screen.maxX - 115, y: point.y))
+        #expect(coordinator.shelvesForMenu().count == 2)
+        coordinator.createShelf(at: point)
+        #expect(coordinator.shelvesForMenu().count == 3)
     }
 
     @Test("Duplicate file drops report only items actually added")

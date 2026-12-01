@@ -3,6 +3,8 @@ import SwiftUI
 
 struct AboutSettingsView: View {
     let accent: Color
+    let showReleaseNotes: (Announcement) -> Void
+    @State private var announcements = AnnouncementStore.shared
     @State private var updateService = UpdateService.shared
 
     var body: some View {
@@ -20,6 +22,32 @@ struct AboutSettingsView: View {
                 SettingsCardDivider()
 
                 SettingsValueRow(title: "Build", value: buildNumber)
+            }
+
+            SettingsGroup("Announcements", symbol: "megaphone") {
+                if let current = announcements.latestAnnouncement {
+                    Button { announcements.reopenLatestAnnouncement() } label: {
+                        HStack {
+                            Text(verbatim: current.resolvedContent(for: AppLocalization.selectedLanguage).title)
+                                .lineLimit(2)
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                        }.padding(12)
+                    }
+                    .buttonStyle(HydrogenLiquidGlassButtonStyle())
+                } else {
+                    Text("No current announcement")
+                        .foregroundStyle(.secondary)
+                        .padding()
+                }
+            }
+
+            SettingsGroup("Release notes", symbol: "text.document") {
+                if let notes = ReleaseNotes.current {
+                    HydrogenLiquidActionButton(title: "Read release notes", symbol: "doc.text", compact: true) {
+                        showReleaseNotes(notes)
+                    }.padding()
+                }
             }
 
             SettingsGroup("Disclaimer", symbol: "exclamationmark.shield") {
@@ -43,6 +71,7 @@ struct AboutSettingsView: View {
                 )
             }
         }
+        .task { await announcements.checkForAnnouncement() }
         .onAppear {
             updateService.refresh()
         }
@@ -95,12 +124,12 @@ struct AboutSettingsView: View {
     private var shortVersion: String {
         Bundle.main.object(
             forInfoDictionaryKey: "CFBundleShortVersionString"
-        ) as? String ?? "0.3.0"
+        ) as? String ?? "—"
     }
 
     private var buildNumber: String {
         Bundle.main.object(
             forInfoDictionaryKey: "CFBundleVersion"
-        ) as? String ?? "6"
+        ) as? String ?? "—"
     }
 }

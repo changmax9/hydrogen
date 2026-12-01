@@ -202,43 +202,51 @@ private final class NativeGlassBackdropView: NSView {
     }
 }
 
+/// Change the material behind the content while keeping text and controls fully opaque.
+struct HydrogenGlassBackdrop<S: Shape>: View {
+    let shape: S
+    let strength: Double
+    var interactive = false
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    var body: some View {
+        ZStack {
+            if reduceTransparency {
+                shape.fill(HydrogenGlassPalette(colorScheme: colorScheme).background)
+            } else {
+                if strength < 1 {
+                    Color.clear.glassEffect(.clear.interactive(interactive), in: shape)
+                }
+                if strength > 0 {
+                    Color.clear.glassEffect(.regular.interactive(interactive), in: shape)
+                        .opacity(strength)
+                }
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
 /// Shared dual-layer glass card material aligned with the window backdrop.
 struct HydrogenTileGlassSurface: ViewModifier {
     var radius: CGFloat
     var interactive: Bool
     var isHovering: Bool = false
     @Environment(\.hydrogenGlassAppearance) private var appearance
-    @Environment(\.hydrogenAccent) private var accent
     @Environment(\.colorScheme) private var colorScheme
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.hydrogenReduceMotion) private var reduceMotion
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.accessibilityShowBorders) private var showBorders
 
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-        let palette = HydrogenGlassPalette(colorScheme: colorScheme, accent: accent)
         let highContrast = contrast == .increased || showBorders
-        Group {
-            if reduceTransparency {
-                content.background(palette.background, in: shape)
-            } else {
-                content
-                    .background {
-                        ZStack {
-                            if appearance.blurStrength < 1 {
-                                Color.clear
-                                    .glassEffect(.clear.interactive(interactive && !reduceMotion), in: shape)
-                            }
-                            if appearance.blurStrength > 0 {
-                                Color.clear
-                                    .glassEffect(.regular.interactive(interactive && !reduceMotion), in: shape)
-                                    .opacity(appearance.blurStrength)
-                            }
-                        }
-                    }
+        content
+            .background {
+                HydrogenGlassBackdrop(shape: shape, strength: appearance.blurStrength,
+                                      interactive: interactive && !reduceMotion)
             }
-        }
         .overlay {
             let restingStroke = colorScheme == .dark
                 ? Color.white.opacity(isHovering ? 0.24 : 0.15)

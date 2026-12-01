@@ -406,7 +406,7 @@ final class ShelfPanelController {
     private var closeWorkItem: DispatchWorkItem?
     private var layoutTransitionRecoveryWorkItem: DispatchWorkItem?
     private var activeLayoutTransition: ActiveLayoutTransition?
-    private let emptySize = NSSize(
+    static let emptySize = NSSize(
         width: CGFloat(ShelfMotionProfile.reference.emptyPanel.width),
         height: CGFloat(ShelfMotionProfile.reference.emptyPanel.height)
     )
@@ -433,7 +433,7 @@ final class ShelfPanelController {
         self.onClose = onClose
         let size = Self.size(
             for: shelf.presentationState,
-            empty: emptySize,
+            empty: Self.emptySize,
             compact: Self.compactSize(itemCount: shelf.items.count),
             docked: dockedSize
         )
@@ -505,7 +505,7 @@ final class ShelfPanelController {
         dropContainer.onError = { [weak store] error in
             store?.errorMessage = error.localizedDescription
         }
-        dropContainer.onDrop = onDrop
+        dropContainer.onDrop = { items, _ in onDrop(items) }
         hostingView.translatesAutoresizingMaskIntoConstraints = false
         dragSurface.translatesAutoresizingMaskIntoConstraints = false
         dragSurface.layoutProvider = { [weak store, weak dropContainer] in
@@ -646,7 +646,7 @@ final class ShelfPanelController {
         )
         resize(to: Self.size(
             for: state,
-            empty: emptySize,
+            empty: Self.emptySize,
             compact: Self.compactSize(itemCount: store.shelf.items.count),
             docked: dockedSize
         ))
@@ -1143,7 +1143,7 @@ final class ShelfPanelController {
                 store.shelf.items.isEmpty ? .empty : .compact
             let targetSize = Self.size(
                 for: targetState,
-                empty: emptySize,
+                empty: Self.emptySize,
                 compact: Self.compactSize(
                     itemCount: store.shelf.items.count
                 ),
@@ -1431,19 +1431,25 @@ final class ShelfPanelController {
     }
 
     private func position(at point: CGPoint) {
-        let screen = NSScreen.screens.first { $0.frame.contains(point) } ?? NSScreen.main
-        guard let visible = screen?.visibleFrame else { return }
-        let x = min(max(point.x - panel.frame.width / 2, visible.minX), visible.maxX - panel.frame.width)
-        let desiredY = point.y - panel.frame.height - 18
-        let accessoryClearance = Self.showsInstantActionsPanel(
-            for: store.shelf.presentationState,
-            hasItems: !store.shelf.items.isEmpty
+        let clearance = Self.showsInstantActionsPanel(
+            for: store.shelf.presentationState, hasItems: !store.shelf.items.isEmpty
         ) ? instantActionsSize.height : 0
-        let y = min(
-            max(desiredY, visible.minY + accessoryClearance),
-            visible.maxY - panel.frame.height
-        )
-        panel.setFrameOrigin(NSPoint(x: x, y: y))
+        if let frame = Self.initialFrame(at: point, size: panel.frame.size, bottomClearance: clearance) {
+            panel.setFrameOrigin(frame.origin)
+        }
+    }
+
+    static func initialFrame(
+        at point: CGPoint,
+        size: CGSize = emptySize,
+        bottomClearance: CGFloat = 0
+    ) -> CGRect? {
+        let screen = NSScreen.screens.first { $0.frame.contains(point) } ?? NSScreen.main
+        guard let visible = screen?.visibleFrame else { return nil }
+        let x = min(max(point.x - size.width / 2, visible.minX), visible.maxX - size.width)
+        let y = min(max(point.y - size.height - 18, visible.minY + bottomClearance),
+                    visible.maxY - size.height)
+        return CGRect(origin: CGPoint(x: x, y: y), size: size)
     }
 
     static func instantActionsFrame(

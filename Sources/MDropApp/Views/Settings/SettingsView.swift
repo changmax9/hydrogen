@@ -8,6 +8,8 @@ struct SettingsView: View {
     @Environment(\.accessibilityShowBorders) private var showBorders
     @Environment(\.appearsActive) private var appearsActive
 
+    @State private var announcements = AnnouncementStore.shared
+    @State private var releaseNotes: Announcement?
     @State private var selection: SettingsSection = .shelfActivation
     @State private var hoveredSection: SettingsSection?
     @State private var languageController = AppLanguageController.shared
@@ -92,6 +94,29 @@ struct SettingsView: View {
                 value: selection
             )
         }
+        .disabled(displayedNotice != nil)
+        .allowsHitTesting(displayedNotice == nil)
+        .accessibilityHidden(displayedNotice != nil)
+        .overlay {
+            if let notice = displayedNotice {
+                ZStack {
+                    Color.black.opacity(0.20).ignoresSafeArea()
+                    AnnouncementCard(announcement: notice, language: languageController.selection, accent: accent) {
+                        if announcements.activeAnnouncement != nil {
+                            announcements.dismissActiveAnnouncement()
+                        } else {
+                            releaseNotes = nil
+                        }
+                    }
+                    .id(notice.id)
+                    .accessibilityAddTraits(.isModal)
+                    .padding(24)
+                }
+                .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96)).combined(with: .offset(y: 8)))
+            }
+        }
+        .animation(reduceMotion ? .easeOut(duration: 0.12) : displayedNotice == nil
+            ? .easeOut(duration: 0.16) : .spring(duration: 0.32, bounce: 0), value: displayedNotice?.id)
         .background {
             HydrogenWindowGlassBackground(appearance: glassAppearance)
                 .ignoresSafeArea()
@@ -136,6 +161,10 @@ struct SettingsView: View {
         .environment(\.locale, languageController.locale)
     }
 
+    private var displayedNotice: Announcement? {
+        announcements.activeAnnouncement ?? releaseNotes
+    }
+
     private func navigationRail(
         palette: HydrogenGlassPalette,
         accent: Color
@@ -167,7 +196,9 @@ struct SettingsView: View {
                                 .foregroundStyle(
                                     isSelected ? palette.primaryText : palette.secondaryText
                                 )
-                                .lineLimit(1)
+                                .lineLimit(2)
+                                .multilineTextAlignment(.leading)
+                                .layoutPriority(1)
                             Spacer(minLength: 0)
                         }
                         .padding(.horizontal, 13)
@@ -287,7 +318,7 @@ struct SettingsView: View {
                 accent: accent
             )
         case .about:
-            AboutSettingsView(accent: accent)
+            AboutSettingsView(accent: accent, showReleaseNotes: { releaseNotes = $0 })
         }
     }
 }

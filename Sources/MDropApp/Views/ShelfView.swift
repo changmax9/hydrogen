@@ -17,7 +17,8 @@ struct ShelfView: View {
     @Namespace private var glassNamespace
     @Environment(\.colorScheme) private var systemColorScheme
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.accessibilityShowBorders) private var showBorders
+    @AppStorage(AppPreferences.glassBlurStrengthKey) private var glassBlurStrength = AppPreferences.defaultGlassBlurStrength
     @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
     @AppStorage(AppPreferences.reduceMotionKey)
     private var reduceShelfMotion = false
@@ -80,15 +81,11 @@ struct ShelfView: View {
                 .rect(cornerRadius: animatedCornerRadius)
             )
             .background {
-                if reduceTransparency {
-                    RoundedRectangle(cornerRadius: animatedCornerRadius, style: .continuous)
-                        .fill(Color(nsColor: .windowBackgroundColor))
-                }
+                HydrogenGlassBackdrop(
+                    shape: RoundedRectangle(cornerRadius: animatedCornerRadius, style: .continuous),
+                    strength: AppPreferences.normalizedGlassBlurStrength(glassBlurStrength)
+                )
             }
-            .glassEffect(
-                .regular,
-                in: .rect(cornerRadius: animatedCornerRadius)
-            )
             .clipShape(
                 RoundedRectangle(
                     cornerRadius: animatedCornerRadius,
@@ -111,7 +108,6 @@ struct ShelfView: View {
             .opacity(resolvedSurfaceOpacity)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .opacity(store.isClosing ? 0 : 1)
         .task {
             await runEntrance()
         }
@@ -122,14 +118,6 @@ struct ShelfView: View {
         .onChange(of: store.isLayoutContentVisible) { _, isVisible in
             animateLayoutContent(isVisible: isVisible)
         }
-        .animation(
-            reduceMotion
-                ? .linear(duration: 0.01)
-                : .easeOut(
-                    duration: ShelfMotionProfile.reference.closeDuration
-                ),
-            value: store.isClosing
-        )
         .animation(
             reduceMotion
                 ? .linear(duration: 0.01)
@@ -170,12 +158,12 @@ struct ShelfView: View {
             .allowsHitTesting(false)
         }
         .overlay {
-            if colorSchemeContrast == .increased {
+            if colorSchemeContrast == .increased || showBorders {
                 RoundedRectangle(
                     cornerRadius: animatedCornerRadius,
                     style: .continuous
                 )
-                .stroke(.white.opacity(0.46), lineWidth: 1.25)
+                .strokeBorder(.primary.opacity(0.55), lineWidth: 1.25)
                 .scaleEffect(
                     x: resolvedSurfaceScaleX,
                     y: resolvedSurfaceScaleY
@@ -227,7 +215,10 @@ struct ShelfView: View {
                 if let progress = store.actionProgress {
                     HStack(spacing: 10) {
                         ProgressView(value: progress)
-                            .tint(accent)
+                            .opacity(store.isClosing ? 0 : 1)
+        .animation(reduceMotion ? nil : .easeOut(duration: ShelfMotionProfile.reference.closeDuration),
+                   value: store.isClosing)
+        .tint(accent)
                             .frame(width: 150)
                         if let cancel = store.cancelAction {
                             Button("Cancel", action: cancel)
@@ -265,7 +256,7 @@ struct ShelfView: View {
                 onClose: onClose
             )
             .transition(
-                .opacity.combined(with: .scale(scale: 0.96))
+                reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96))
             )
         case .docked:
             DockedShelfView(
@@ -285,7 +276,7 @@ struct ShelfView: View {
                 onClose: onClose
             )
             .transition(
-                .opacity.combined(with: .scale(scale: 0.96))
+                reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96))
             )
         }
     }
@@ -664,7 +655,7 @@ struct ShelfCircleControlLabel: View {
 private struct CommandBarView: View {
     @Bindable var store: ShelfStore
     let onAction: (BuiltinActionID) -> Void
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @AppStorage(AppPreferences.glassBlurStrengthKey) private var glassBlurStrength = AppPreferences.defaultGlassBlurStrength
     @Environment(\.hydrogenAccent) private var accent
 
     var body: some View {
@@ -704,11 +695,8 @@ private struct CommandBarView: View {
         }
         .frame(maxWidth: 330)
         .background {
-            if reduceTransparency {
-                shape.fill(Color(nsColor: .windowBackgroundColor))
-            }
+            HydrogenGlassBackdrop(shape: shape, strength: AppPreferences.normalizedGlassBlurStrength(glassBlurStrength))
         }
-        .glassEffect(.regular, in: .rect(cornerRadius: 20))
         .clipShape(shape)
         .overlay {
             ShelfSpecularRim(shape: shape, intensity: 0.95)
@@ -820,8 +808,8 @@ private struct DockedShelfView: View {
                 )
             }
             .buttonStyle(ShelfControlButtonStyle())
-            .help("Dock to Edge")
-            .accessibilityLabel("Dock to Edge")
+            .help("Undock Shelf")
+            .accessibilityLabel("Undock Shelf")
 
             VStack(spacing: 6) {
                 ForEach(Array(store.shelf.items.prefix(3))) { item in

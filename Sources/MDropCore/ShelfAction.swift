@@ -39,7 +39,14 @@ public struct ActionRequest: Sendable {
     }
 }
 
+public struct MoveFailure: Sendable {
+    public let itemID: UUID
+    public let filename: String
+    public let reason: String
+}
+
 public struct ActionResult: Sendable {
+    public var moveFailures: [MoveFailure] = []
     public var createdFiles: [URL]
     public var clipboardText: String?
     public var shouldCloseShelf: Bool

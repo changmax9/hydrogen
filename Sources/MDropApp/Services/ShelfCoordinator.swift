@@ -3,13 +3,16 @@ import MDropCore
 
 @MainActor
 final class ShelfCoordinator {
-    private let repository = ShelfRepository(fileURL: AppPaths.archive)
-    private let ingestQueue = DragIngestQueue(
-        service: DragIngestService(stagingDirectory: AppPaths.staging)
-    )
+    private let repository: ShelfRepository
+    private let ingestQueue: DragIngestQueue
     private var panels: [UUID: ShelfPanelController] = [:]
     private var recent: [ShelfRecord] = []
     private var persistenceRevision = 0
+
+    init(archiveURL: URL = AppPaths.archive, stagingDirectory: URL = AppPaths.staging) {
+        repository = ShelfRepository(fileURL: archiveURL)
+        ingestQueue = DragIngestQueue(service: DragIngestService(stagingDirectory: stagingDirectory))
+    }
 
     func restore() {
         Task {
@@ -46,6 +49,38 @@ final class ShelfCoordinator {
 
     func createShelf(with representations: [DropRepresentation]) {
         createShelf(at: nil, with: representations)
+    }
+
+    /// A second drag at the same place should land on the shelf already offered there.
+    func presentShelfForDrag(at point: CGPoint, with representations: [DropRepresentation] = []) {
+        if let proposed = ShelfPanelController.initialFrame(at: point),
+           let existing = dropTarget(at: point, proposedFrame: proposed) {
+            existing.panel.orderFrontRegardless()
+            receive(representations, into: existing.store.shelf.id)
+        } else {
+            createShelf(at: point, with: representations)
+        }
+    }
+
+    private func dropTarget(at point: CGPoint, proposedFrame: CGRect) -> ShelfPanelController? {
+        let candidates = panels.values.filter {
+            $0.panel.isVisible && $0.panel.isOnActiveSpace && !$0.store.isClosing
+        }.sorted { $0.panel.orderedIndex < $1.panel.orderedIndex }
+        if let underPointer = candidates.first(where: { $0.panel.frame.contains(point) }) {
+            return underPointer
+        }
+        var best: ShelfPanelController?
+        var largestOverlap: CGFloat = 0
+        for controller in candidates where controller.store.shelf.presentationState != .docked {
+            let overlap = controller.panel.frame.intersection(proposedFrame)
+            guard !overlap.isNull else { continue }
+            let area = overlap.width * overlap.height
+            if area > largestOverlap {
+                best = controller
+                largestOverlap = area
+            }
+        }
+        return best
     }
 
     func createClipboardShelf() {

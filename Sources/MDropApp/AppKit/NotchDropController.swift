@@ -21,17 +21,17 @@ private final class NotchDropContainerView: DropReceiverNSView {
 
 @MainActor
 final class NotchDropController {
-    private let onDrop: ([DropRepresentation]) -> Void
+    private let onDrop: ([DropRepresentation], CGPoint) -> Void
     private var panel: NSPanel?
     private var dropContainer: NotchDropContainerView?
     private let state = NotchDropState()
-    private var isImporting = false
+    private var pendingImports = 0
     private var hideTask: Task<Void, Never>?
     private var idleHideDeadline: ContinuousClock.Instant?
 
     private let panelSize = NSSize(width: 224, height: 46)
 
-    init(onDrop: @escaping ([DropRepresentation]) -> Void) {
+    init(onDrop: @escaping ([DropRepresentation], CGPoint) -> Void) {
         self.onDrop = onDrop
     }
 
@@ -114,14 +114,13 @@ final class NotchDropController {
             self?.state.isTargeted = targeted
         }
         container.onImportingChanged = { [weak self] importing in
-            self?.isImporting = importing
-            self?.state.isImporting = importing
-            if !importing { self?.hide() }
+            guard let self else { return }
+            pendingImports += importing ? 1 : -1
+            state.isImporting = pendingImports > 0
+            if pendingImports == 0 { hide() }
         }
-        container.onDrop = { [weak self] representations in
-            onDropHandler(representations)
-            self?.isImporting = false
-            self?.state.isImporting = false
+        container.onDrop = { [weak self] representations, point in
+            onDropHandler(representations, point)
             self?.state.isTargeted = false
             self?.hide()
         }
@@ -156,7 +155,6 @@ final class NotchDropController {
         idleHideDeadline = ContinuousClock.now + .seconds(1.2)
         guard hideTask == nil else { return }
         hideTask = Task { [weak self] in
-            defer { self?.hideTask = nil }
             while let self, let deadline = self.idleHideDeadline {
                 let remaining = deadline - ContinuousClock.now
                 if remaining > .zero {
@@ -171,6 +169,7 @@ final class NotchDropController {
                     self.idleHideDeadline = ContinuousClock.now + .seconds(1.2)
                     continue
                 }
+                self.hideTask = nil
                 self.hide()
                 return
             }
@@ -178,7 +177,7 @@ final class NotchDropController {
     }
 
     func hide() {
-        guard !isImporting else { return }
+        guard pendingImports == 0 else { return }
         idleHideDeadline = nil
         hideTask?.cancel()
         hideTask = nil
@@ -200,7 +199,7 @@ private struct NotchDropView: View {
     @Bindable var state: NotchDropState
     @Environment(\.colorScheme) private var systemColorScheme
     @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @AppStorage(AppPreferences.glassBlurStrengthKey) private var glassBlurStrength = AppPreferences.defaultGlassBlurStrength
     @AppStorage(AppPreferences.reduceMotionKey) private var reduceShelfMotion = false
     @AppStorage(AppPreferences.appearanceModeKey)
     private var appearanceModeRaw = HydrogenAppearance.system.rawValue
@@ -248,7 +247,7 @@ private struct NotchDropView: View {
                     Image(systemName: state.isTargeted ? "tray.and.arrow.down.fill" : "square.stack.3d.up.fill")
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(accent)
-                        .contentTransition(.symbolEffect(.replace))
+                        .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
                 }
             }
             .scaleEffect(state.isTargeted && !reduceMotion ? 1.10 : 1)
@@ -264,13 +263,11 @@ private struct NotchDropView: View {
         .padding(.horizontal, 14)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background {
-            if reduceTransparency {
-                shape.fill(Color(nsColor: .windowBackgroundColor))
-            } else if state.isTargeted {
+            HydrogenGlassBackdrop(shape: shape, strength: AppPreferences.normalizedGlassBlurStrength(glassBlurStrength))
+            if state.isTargeted {
                 shape.fill(accent.opacity(resolvedColorScheme == .dark ? 0.14 : 0.08))
             }
         }
-        .glassEffect(.regular, in: .capsule)
         .clipShape(shape)
         .overlay {
             ShelfSpecularRim(shape: shape, intensity: state.isTargeted ? 1.15 : 0.90)

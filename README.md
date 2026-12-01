@@ -28,7 +28,13 @@ Requirements: Xcode 26 and macOS 26.
 ./script/build_and_run.sh
 ```
 
-Run the test suite:
+Run both the core and app test suites:
+
+```bash
+swift test
+```
+
+To run the core tests through the shared Xcode scheme:
 
 ```bash
 xcodebuild \
@@ -64,3 +70,14 @@ The app is branded as Hydrogen. Internal module names, the bundle identifier, an
 the existing Application Support folder retain their original identifiers so
 preferences, shelf history, and system permissions continue to work. Legacy
 `alto://` and `mdrop://` links remain supported.
+
+## Working with AI coding tools
+
+Start with the repository's [shared instructions](AGENTS.md) and [maintenance guide](docs/ai-maintenance.md).
+For a tool with a configurable project-instructions file, select `AGENTS.md` at the repository root.
+
+## Announcements and software updates
+
+In Settings → About, reopen the current announcement, check for updates, or read the installed version’s release notes offline. Public announcement requests only fetch the Hydrogen feed. Shelf contents stay on the Mac.
+
+Maintainers can [publish or withdraw announcements](docs/announcements.md) and [prepare a signed update](docs/updates.md).

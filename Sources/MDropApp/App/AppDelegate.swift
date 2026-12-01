@@ -13,9 +13,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var shelfMenu: NSMenu?
     private var lastURLRoute: (url: URL, date: Date)?
     private var languageObserver: NSObjectProtocol?
+    private let announcements = AnnouncementStore.shared
+    private var wakeObserver: NSObjectProtocol?
     private var settingsWindowController: SettingsWindowController?
-    private lazy var notchDropController = NotchDropController { [weak self] representations in
-        self?.coordinator.createShelf(with: representations)
+    private lazy var notchDropController = NotchDropController { [weak self] representations, point in
+        self?.coordinator.presentShelfForDrag(at: point, with: representations)
     }
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
@@ -23,6 +25,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         AppServices.openSettings = { [weak self] in
             self?.openSettings()
         }
+        announcements.presentationChanged = { [weak self] item in
+            guard let self else { return }
+            if item != nil {
+                let controller = settingsWindowController ?? SettingsWindowController()
+                settingsWindowController = controller
+                controller.showIncomingAnnouncement()
+            } else {
+                settingsWindowController?.announcementDidEnd()
+            }
+        }
+        let center = NSWorkspace.shared.notificationCenter
+        wakeObserver = center.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { _ in
+            Task { @MainActor in await AnnouncementStore.shared.checkForAnnouncement() }
+        }
+        Task { await announcements.checkForAnnouncement() }
         configureServices()
         configureURLHandler()
         configureStatusItem()
@@ -50,6 +67,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        if let wakeObserver { NSWorkspace.shared.notificationCenter.removeObserver(wakeObserver) }
+        announcements.presentationChanged = nil
         AppServices.openSettings = nil
         shakeMonitor?.stop()
         hotKeyManager?.stop()
@@ -84,9 +103,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             dropView.onImportingChanged = { [weak button] importing in
                 button?.highlight(importing)
             }
-            dropView.onDrop = { [weak self] representations in
+            dropView.onDrop = { [weak self] representations, point in
                 guard AppPreferences.menuBarDropEnabled() else { return }
-                self?.coordinator.createShelf(with: representations)
+                self?.coordinator.presentShelfForDrag(at: point, with: representations)
             }
             button.addSubview(dropView)
             statusDropView = dropView
@@ -225,7 +244,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 self?.notchDropController.hide()
             },
             onShake: { [weak self] point in
-                self?.coordinator.createShelf(at: point)
+                self?.coordinator.presentShelfForDrag(at: point)
             }
         )
         shakeMonitor?.start()

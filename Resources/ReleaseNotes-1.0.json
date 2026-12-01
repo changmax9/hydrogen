@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "announcement": {
+    "id": "hydrogen-release-1.0",
+    "kind": "update",
+    "title": "Hydrogen 1.0",
+    "body": "Dragging another file to the same spot reuses the open shelf, so a new window does not cover the first one.\n\nAdjust the glass strength in General to change the shelf and the drop target at the top of the screen. Text and icons stay at full opacity.\n\nRead announcements in About. You can reopen a notice after closing it. Check for updates there and read the notes for your installed version offline.\n\nReplacing a ZIP now keeps the previous archive until compression succeeds. If some files cannot be moved, the shelf reports which ones failed and selects them for retry.",
+    "badge": "Release notes",
+    "localizations": {
+      "zh-Hans": {
+        "body": "在同一位置连续拖文件，会继续使用已有暂存架，第二个窗口不会盖住第一个。\n\n在「通用」里调节玻璃模糊强度，暂存架和屏幕顶部的投放区会一起变化，文字和图标保持清晰。\n\n在「关于」里可以重看已关闭的公告、检查更新，也可以离线阅读当前版本的说明。\n\n覆盖 ZIP 时，压缩成功后才替换旧文件。批量移动遇到错误时，暂存架会列出未移动的文件并选中它们，方便重试。",
+        "badge": "版本说明"
+      },
+      "zh-Hant": {
+        "body": "在同一位置接連拖曳檔案時，會沿用已開啟的暫存架，避免視窗重疊。\n\n在「一般」中調整玻璃模糊強度，暫存架和螢幕頂端的放置區會一起變化，文字與圖示保持清晰。\n\n在「關於」中可重看已關閉的公告、檢查更新，也可離線閱讀目前版本的說明。\n\n覆寫 ZIP 時，壓縮成功後才會取代舊檔案。批次移動遇到錯誤時，暫存架會列出並選取尚未移動的檔案，方便重試。",
+        "badge": "版本說明"
+      },
+      "ja": {
+        "body": "同じ場所で次のファイルをドラッグすると、開いているシェルフが使われ、ウインドウが重なりません。\n\n「一般」でガラスのぼかしを調整すると、シェルフと画面上部のドロップ領域に反映されます。文字やアイコンの濃さは変わりません。\n\n「このアプリについて」では、閉じたお知らせの再表示、アップデートの確認、現在のバージョンのリリースノートのオフライン閲覧ができます。\n\nZIP の上書きは圧縮の成功後に行います。一部のファイルを移動できなかった場合は、その名前を表示し、再試行できるよう選択します。",
+        "badge": "リリースノート"
+      },
+      "fr": {
+        "body": "Si vous faites glisser un autre fichier au même endroit, il rejoint l’étagère ouverte et les fenêtres ne se superposent plus.\n\nDans Général, réglez le flou du verre pour l’étagère et la zone de dépôt en haut de l’écran. Le texte et les icônes restent nets.\n\nDans À propos, vous pouvez relire une annonce, rechercher des mises à jour et consulter hors ligne les notes de la version installée.\n\nLors du remplacement d’un ZIP, l’archive précédente est conservée jusqu’à la fin de la compression. Les fichiers dont le déplacement a échoué sont indiqués et sélectionnés pour un nouvel essai.",
+        "badge": "Notes de version"
+      },
+      "ru": {
+        "body": "При перетаскивании следующего файла в то же место используется открытая полка, поэтому окна не перекрываются.\n\nВ основных настройках можно настроить размытие стекла для полки и области приёма вверху экрана. Текст и значки сохраняют чёткость.\n\nВ разделе «О программе» можно снова открыть объявление, проверить обновления и прочитать примечания к установленной версии без интернета.\n\nПри перезаписи ZIP старый архив сохраняется до завершения сжатия. Если часть файлов не удалось переместить, полка покажет их имена и выделит их для повторной попытки.",
+        "badge": "Примечания к выпуску"
+      },
+      "es": {
+        "body": "Al arrastrar otro archivo al mismo lugar se reutiliza el estante abierto y las ventanas ya no se superponen.\n\nEn General puedes ajustar el desenfoque del estante y de la zona de entrega de la parte superior de la pantalla. El texto y los iconos conservan su nitidez.\n\nEn Acerca de puedes volver a abrir anuncios, buscar actualizaciones y leer sin conexión las notas de la versión instalada.\n\nAl reemplazar un ZIP se conserva el archivo anterior hasta que finaliza la compresión. Si algunos archivos no se pueden mover, se muestran sus nombres y quedan seleccionados para volver a intentarlo.",
+        "badge": "Notas de la versión"
+      },
+      "pt": {
+        "body": "Ao arrastar outro arquivo para o mesmo local, a prateleira aberta é reutilizada e as janelas não se sobrepõem.\n\nEm Geral, ajuste o desfoque da prateleira e da área de destino na parte superior da tela. O texto e os ícones permanecem nítidos.\n\nEm Sobre, você pode reabrir avisos, verificar atualizações e ler offline as notas da versão instalada.\n\nAo substituir um ZIP, o arquivo anterior é mantido até a compactação terminar. Se alguns arquivos não puderem ser movidos, seus nomes serão exibidos e eles ficarão selecionados para uma nova tentativa.",
+        "badge": "Notas da versão"
+      }
+    }
+  }
+}

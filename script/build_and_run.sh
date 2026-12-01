@@ -5,8 +5,6 @@ MODE="${1:-run}"
 APP_NAME="Hydrogen"
 XCODE_SCHEME="Hydrogen"
 BUNDLE_ID="com.maxchang.MDrop"
-MARKETING_VERSION="0.3.0"
-BUILD_NUMBER="6"
 if [[ "$MODE" == "--debug" || "$MODE" == "debug" ]]; then
   CONFIGURATION="${MDROP_CONFIGURATION:-Debug}"
 else
@@ -28,6 +26,7 @@ stage_swiftpm_bundle() {
   local developer_root="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
   local toolchain="$developer_root/Toolchains/XcodeDefault.xctoolchain/usr/bin"
   local swift="$toolchain/swift"
+  source "$ROOT_DIR/Config/Version.xcconfig"
   local swift_configuration
   swift_configuration="$(printf '%s' "$CONFIGURATION" | tr '[:upper:]' '[:lower:]')"
 
@@ -67,7 +66,7 @@ stage_swiftpm_bundle() {
   plutil -replace CFBundleIdentifier -string "$BUNDLE_ID" "$APP_BUNDLE/Contents/Info.plist"
   plutil -replace CFBundleName -string "$APP_NAME" "$APP_BUNDLE/Contents/Info.plist"
   plutil -replace CFBundleShortVersionString -string "$MARKETING_VERSION" "$APP_BUNDLE/Contents/Info.plist"
-  plutil -replace CFBundleVersion -string "$BUILD_NUMBER" "$APP_BUNDLE/Contents/Info.plist"
+  plutil -replace CFBundleVersion -string "$CURRENT_PROJECT_VERSION" "$APP_BUNDLE/Contents/Info.plist"
   plutil -replace LSMinimumSystemVersion -string "26.0" "$APP_BUNDLE/Contents/Info.plist"
 
   local xcstringstool="$developer_root/usr/bin/xcstringstool"
@@ -80,6 +79,7 @@ stage_swiftpm_bundle() {
     cp "$ROOT_DIR/Resources/Assets.car" \
       "$APP_BUNDLE/Contents/Resources/Assets.car"
   fi
+  cp "$ROOT_DIR/Resources/Nexora-MIT.txt" "$ROOT_DIR/Resources/ReleaseNotes-$MARKETING_VERSION.json" "$APP_BUNDLE/Contents/Resources/"
   cp "$ROOT_DIR/Resources/AppIcon.icns" \
     "$APP_BUNDLE/Contents/Resources/AppIcon.icns"
   cp "$ROOT_DIR/Resources/HydrogenMenuBarTemplate.png" \

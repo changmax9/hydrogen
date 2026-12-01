@@ -45,6 +45,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		A10000000000000000000019 /* Version.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config/Version.xcconfig; sourceTree = "<group>"; };
 		A10000000000000000000010 /* Hydrogen.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Hydrogen.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A10000000000000000000011 /* MDropCore.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = MDropCore.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		A10000000000000000000017 /* MDropCoreTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MDropCoreTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -104,6 +105,7 @@
 		A10000000000000000000015 = {
 			isa = PBXGroup;
 			children = (
+				A10000000000000000000019 /* Version.xcconfig */,
 				A10000000000000000000012 /* MDropApp */,
 				A10000000000000000000013 /* MDropCore */,
 				A10000000000000000000014 /* Resources */,
@@ -312,10 +314,10 @@
 /* Begin XCBuildConfiguration section */
 		A10000000000000000000080 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = A10000000000000000000019 /* Version.xcconfig */;
 			buildSettings = {
 				ARCHS = arm64;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 6;
 				DEVELOPMENT_TEAM = 78LUW8TPDW;
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = NO;
@@ -326,7 +328,6 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 0.3.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.maxchang.MDrop;
 				PRODUCT_NAME = Hydrogen;
 				PRODUCT_MODULE_NAME = MDropApp;
@@ -337,10 +338,10 @@
 		};
 		A10000000000000000000081 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = A10000000000000000000019 /* Version.xcconfig */;
 			buildSettings = {
 				ARCHS = arm64;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 6;
 				DEVELOPMENT_TEAM = 78LUW8TPDW;
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = NO;
@@ -350,7 +351,6 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 0.3.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.maxchang.MDrop;
 				PRODUCT_NAME = Hydrogen;
 				PRODUCT_MODULE_NAME = MDropApp;

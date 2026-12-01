@@ -105,7 +105,7 @@ struct DropReceivingTests {
         let view = DropReceiverNSView()
         var delivered = 0
         var targeted = false
-        view.onDrop = { delivered += $0.count }
+        view.onDrop = { items, _ in delivered += items.count }
         view.onTargeted = { targeted = $0 }
         _ = view.draggingEntered(info)
         #expect(view.performDragOperation(info))
@@ -137,7 +137,7 @@ struct DropReceivingTests {
         var enabled = true
         var delivered = 0
         view.canAcceptDrop = { enabled }
-        view.onDrop = { delivered += $0.count }
+        view.onDrop = { items, _ in delivered += items.count }
         #expect(view.draggingEntered(info) == .copy)
         enabled = false
         #expect(view.draggingUpdated(info).isEmpty)

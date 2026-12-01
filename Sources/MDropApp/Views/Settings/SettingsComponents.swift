@@ -256,7 +256,7 @@ struct SettingsAppIdentityView: View {
     private var shortVersion: String {
         Bundle.main.object(
             forInfoDictionaryKey: "CFBundleShortVersionString"
-        ) as? String ?? "0.3.0"
+        ) as? String ?? "—"
     }
 }
 
@@ -325,7 +325,8 @@ private struct SettingsGlassPickerPopover<Value: Hashable>: View {
     @Binding var selection: Value
     let options: [SettingsGlassPicker<Value>.Option]
     let dismiss: () -> Void
-    @FocusState private var focusedValue: Value?
+    @State private var highlightedValue: Value?
+    @FocusState private var keyboardFocused: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
@@ -335,27 +336,44 @@ private struct SettingsGlassPickerPopover<Value: Hashable>: View {
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
 
-            ScrollView {
-                VStack(alignment: .leading, spacing: 2) {
-                    ForEach(options) { option in
-                        SettingsGlassPickerRow(
-                            title: option.title,
-                            symbol: option.symbol,
-                            selected: selection == option.value
-                        ) {
-                            selection = option.value
-                            dismiss()
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 2) {
+                        ForEach(options) { option in
+                            SettingsGlassPickerRow(
+                                title: option.title,
+                                symbol: option.symbol,
+                                selected: selection == option.value,
+                                highlighted: highlightedValue == option.value
+                            ) {
+                                selection = option.value
+                                dismiss()
+                            }
+                            .id(option.value)
                         }
-                        .focused($focusedValue, equals: option.value)
                     }
                 }
+                .scrollIndicators(.hidden)
+                .scrollBounceBehavior(.basedOnSize)
+                .onChange(of: highlightedValue) { _, value in
+                    if let value { proxy.scrollTo(value) }
+                }
             }
-            .scrollIndicators(.hidden)
-            .scrollBounceBehavior(.basedOnSize)
         }
         .padding(8)
         .frame(width: 248, height: min(380, CGFloat(options.count) * 32 + 52))
-        .onAppear { focusedValue = selection }
+        .focusable(true, interactions: .edit)
+        .focusEffectDisabled()
+        .focused($keyboardFocused)
+        .task {
+            highlightedValue = selection
+            keyboardFocused = true
+        }
+        .onKeyPress(.return) {
+            if let highlightedValue { selection = highlightedValue }
+            dismiss()
+            return .handled
+        }
         .onKeyPress(.upArrow) { moveFocus(by: -1); return .handled }
         .onKeyPress(.downArrow) { moveFocus(by: 1); return .handled }
         .onKeyPress(.escape) { dismiss(); return .handled }
@@ -363,8 +381,8 @@ private struct SettingsGlassPickerPopover<Value: Hashable>: View {
 
     private func moveFocus(by offset: Int) {
         guard !options.isEmpty else { return }
-        let current = options.firstIndex { $0.value == (focusedValue ?? selection) } ?? 0
-        focusedValue = options[(current + offset + options.count) % options.count].value
+        let current = options.firstIndex { $0.value == (highlightedValue ?? selection) } ?? 0
+        highlightedValue = options[(current + offset + options.count) % options.count].value
     }
 }
 
@@ -372,6 +390,7 @@ private struct SettingsGlassPickerRow: View {
     let title: String
     let symbol: String?
     let selected: Bool
+    let highlighted: Bool
     let action: () -> Void
     @Environment(\.hydrogenAccent) private var accent
     @Environment(\.hydrogenReduceMotion) private var reduceMotion
@@ -400,7 +419,7 @@ private struct SettingsGlassPickerRow: View {
             .frame(height: 30)
             .background {
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(selected ? accent.opacity(0.14) : Color.primary.opacity(isHovering ? 0.07 : 0))
+                    .fill(selected ? accent.opacity(0.14) : Color.primary.opacity(isHovering || highlighted ? 0.09 : 0))
             }
             .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         }

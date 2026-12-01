@@ -5,7 +5,7 @@ import Sparkle
 enum UpdateConfiguration {
     static let feedURL = URL(
         string:
-            "https://raw.githubusercontent.com/changmax9/MDrop/main/appcast.xml"
+            "https://raw.githubusercontent.com/changmax9/hydrogen/main/appcast.xml"
     )!
 }
 

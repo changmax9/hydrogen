@@ -21,56 +21,59 @@ struct ShelfMarqueeText: View {
                     .lineLimit(1)
                     .truncationMode(.middle)
             } else {
-                ZStack(alignment: alignment) {
-                    Text(text)
-                        .lineLimit(1)
-                        .fixedSize(horizontal: true, vertical: false)
-                        .offset(x: offset)
-                        .onGeometryChange(for: CGFloat.self) { proxy in
-                            proxy.size.width
-                        } action: { width in
-                            textWidth = width
-                        }
-                }
-                .frame(
-                    width: viewportWidth,
-                    height: viewportHeight,
-                    alignment: alignment
-                )
-                .compositingGroup()
-                .mask {
-                    if metrics.travelDistance > 0 {
-                        let fadesLeading = offset < -0.5
-                        let fadesTrailing = offset > -CGFloat(metrics.travelDistance) + 0.5
-                        LinearGradient(
-                            stops: [
-                                .init(color: fadesLeading ? .clear : .black, location: 0),
-                                .init(color: .black, location: 0.08),
-                                .init(color: .black, location: 0.90),
-                                .init(color: fadesTrailing ? .clear : .black, location: 1)
-                            ],
-                            startPoint: .leading,
-                            endPoint: .trailing
-                        )
-                        .frame(
-                            width: viewportWidth,
-                            height: viewportHeight
-                        )
-                    } else {
-                        Rectangle()
-                            .frame(
-                                width: viewportWidth,
-                                height: viewportHeight
-                            )
+                marqueeViewport
+                    .task(id: animationID) {
+                        await runMarquee()
                     }
-                }
-                .task(id: animationID) {
-                    await runMarquee()
-                }
             }
         }
         .font(.system(size: 12, weight: .semibold, design: .rounded))
         .accessibilityLabel(text)
+    }
+
+    @ViewBuilder
+    private var marqueeViewport: some View {
+        let content = ZStack(alignment: alignment) {
+            Text(text)
+                .lineLimit(1)
+                .fixedSize(horizontal: true, vertical: false)
+                .offset(x: offset)
+                .onGeometryChange(for: CGFloat.self) { proxy in
+                    proxy.size.width
+                } action: { width in
+                    textWidth = width
+                }
+        }
+        .frame(
+            width: viewportWidth,
+            height: viewportHeight,
+            alignment: alignment
+        )
+
+        if metrics.travelDistance > 0 {
+            let fadesLeading = offset < -0.5
+            let fadesTrailing = offset > -CGFloat(metrics.travelDistance) + 0.5
+            content
+                .compositingGroup()
+                .mask {
+                    LinearGradient(
+                        stops: [
+                            .init(color: fadesLeading ? .clear : .black, location: 0),
+                            .init(color: .black, location: 0.08),
+                            .init(color: .black, location: 0.90),
+                            .init(color: fadesTrailing ? .clear : .black, location: 1)
+                        ],
+                        startPoint: .leading,
+                        endPoint: .trailing
+                    )
+                    .frame(
+                        width: viewportWidth,
+                        height: viewportHeight
+                    )
+                }
+        } else {
+            content.clipped()
+        }
     }
 
     private var metrics: ShelfMarqueeMetrics {

@@ -2,7 +2,8 @@ import AppKit
 import SwiftUI
 
 @MainActor
-final class SettingsWindowController: NSWindowController {
+final class SettingsWindowController: NSWindowController, NSWindowDelegate {
+    private var shownForAnnouncement = false
     private nonisolated(unsafe) var defaultsObserver: NSObjectProtocol?
 
     init(
@@ -55,6 +56,7 @@ final class SettingsWindowController: NSWindowController {
         window.setFrameAutosaveName("Hydrogen.Settings.Glass")
 
         super.init(window: window)
+        window.delegate = self
         refreshLanguage()
         syncAppearance()
         defaultsObserver = NotificationCenter.default.addObserver(
@@ -79,7 +81,27 @@ final class SettingsWindowController: NSWindowController {
         }
     }
 
+    func showIncomingAnnouncement() {
+        guard let window, !window.isVisible else { return }
+        shownForAnnouncement = true
+        window.center()
+        window.orderFrontRegardless()
+    }
+
+    func announcementDidEnd() {
+        if shownForAnnouncement {
+            shownForAnnouncement = false
+            window?.orderOut(nil)
+        }
+    }
+
+    func windowWillClose(_ notification: Notification) {
+        shownForAnnouncement = false
+        AnnouncementStore.shared.dismissActiveAnnouncement()
+    }
+
     func show() {
+        shownForAnnouncement = false
         guard let window else { return }
         refreshLanguage()
         syncAppearance()

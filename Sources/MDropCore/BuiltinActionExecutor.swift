@@ -1,5 +1,6 @@
 import AppKit
 import Foundation
+import Darwin
 
 public enum ActionExecutionError: LocalizedError, Sendable {
     case missingParameter(String)
@@ -22,7 +23,15 @@ public enum ActionExecutionError: LocalizedError, Sendable {
 }
 
 public struct BuiltinActionExecutor: Sendable {
-    public init() {}
+    private let archiveTool: URL
+
+    public init() {
+        archiveTool = URL(filePath: "/usr/bin/ditto")
+    }
+
+    init(archiveTool: URL) {
+        self.archiveTool = archiveTool
+    }
 
     public func run(
         _ action: BuiltinActionID,
@@ -105,26 +114,30 @@ public struct BuiltinActionExecutor: Sendable {
             throw ActionExecutionError.missingParameter("destination")
         }
 
-        let sourceURLs = request.items.compactMap(\.fileURL)
-        guard !sourceURLs.isEmpty else {
-            throw ActionExecutionError.noCompatibleItems
-        }
+        let files = request.items.compactMap { item in item.fileURL.map { (item, $0) } }
+        guard !files.isEmpty else { throw ActionExecutionError.noCompatibleItems }
 
-        var created: [URL] = []
-        for (index, source) in sourceURLs.enumerated() {
-            let destination = uniqueDestination(
-                for: source.lastPathComponent,
-                in: destinationDirectory
-            )
-            if movesItems {
-                try FileManager.default.moveItem(at: source, to: destination)
-            } else {
-                try FileManager.default.copyItem(at: source, to: destination)
+        var result = ActionResult()
+        for (index, entry) in files.enumerated() {
+            let (item, source) = entry
+            let destination = uniqueDestination(for: source.lastPathComponent, in: destinationDirectory)
+            do {
+                if movesItems {
+                    try FileManager.default.moveItem(at: source, to: destination)
+                } else {
+                    try FileManager.default.copyItem(at: source, to: destination)
+                }
+                result.createdFiles.append(destination)
+            } catch {
+                guard movesItems else { throw error }
+                result.moveFailures.append(MoveFailure(
+                    itemID: item.id, filename: item.displayName, reason: error.localizedDescription
+                ))
             }
-            created.append(destination)
-            progress(Double(index + 1) / Double(sourceURLs.count))
+            progress(Double(index + 1) / Double(files.count))
         }
-        return ActionResult(createdFiles: created, shouldCloseShelf: movesItems)
+        result.shouldCloseShelf = movesItems && result.moveFailures.isEmpty
+        return result
     }
 
     private func rename(_ request: ActionRequest) throws -> ActionResult {
@@ -202,25 +215,32 @@ public struct BuiltinActionExecutor: Sendable {
             progress(Double(index + 1) / Double(request.items.count + 1))
         }
 
-        if FileManager.default.fileExists(atPath: destination.path) {
-            try FileManager.default.removeItem(at: destination)
-        }
+        // Keep the finished archive on the destination volume so rename commits in one step.
+        let outputDirectory = try FileManager.default.url(
+            for: .itemReplacementDirectory, in: .userDomainMask, appropriateFor: destination, create: true
+        )
+        defer { try? FileManager.default.removeItem(at: outputDirectory) }
+        let output = outputDirectory.appending(path: "Archive.zip")
         let process = Process()
-        process.executableURL = URL(filePath: "/usr/bin/ditto")
+        process.executableURL = archiveTool
         process.arguments = [
             "-c", "-k", "--sequesterRsrc", "--keepParent",
             staging.path,
-            destination.path
+            output.path
         ]
         let errorPipe = Pipe()
         process.standardError = errorPipe
         try process.run()
+        let data = errorPipe.fileHandleForReading.readDataToEndOfFile()
         process.waitUntilExit()
         guard process.terminationStatus == 0 else {
-            let data = errorPipe.fileHandleForReading.readDataToEndOfFile()
             throw ActionExecutionError.commandFailed(
                 String(decoding: data, as: UTF8.self)
             )
+        }
+        guard Darwin.rename(output.path, destination.path) == 0 else {
+            throw NSError(domain: NSPOSIXErrorDomain, code: Int(errno),
+                          userInfo: [NSFilePathErrorKey: destination.path])
         }
         progress(1)
         return ActionResult(createdFiles: [destination])
