@@ -1,97 +1,83 @@
-<?xml version="1.0" encoding="utf-8"?>
-<rss
-    version="2.0"
-    xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle"
->
+<?xml version='1.0' encoding='utf-8'?>
+<rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
     <channel>
-        <title>MDrop Updates</title>
-        <link>https://github.com/changmax9/MDrop</link>
-        <description>Stable MDrop releases</description>
+        <title>Hydrogen Updates</title>
+        <link>https://github.com/changmax9/hydrogen</link>
+        <description>Stable Hydrogen releases</description>
         <language>en</language>
+        <item>
+            <title>Hydrogen 1.0</title>
+            <pubDate>Tue, 01 Dec 2026 12:19:17 GMT</pubDate>
+            <description>&lt;h3&gt;简体中文&lt;/h3&gt;&lt;p&gt;在同一位置连续拖文件，会继续使用已有暂存架，第二个窗口不会盖住第一个。&lt;/p&gt;&lt;p&gt;在「通用」里调节玻璃模糊强度，暂存架和屏幕顶部的投放区会一起变化，文字和图标保持清晰。&lt;/p&gt;&lt;p&gt;在「关于」里可以重看已关闭的公告、检查更新，也可以离线阅读当前版本的说明。&lt;/p&gt;&lt;p&gt;覆盖 ZIP 时，压缩成功后才替换旧文件。批量移动遇到错误时，暂存架会列出未移动的文件并选中它们，方便重试。&lt;/p&gt;&lt;h3&gt;English&lt;/h3&gt;&lt;p&gt;Dragging another file to the same spot reuses the open shelf, so a new window does not cover the first one.&lt;/p&gt;&lt;p&gt;Adjust the glass strength in General to change the shelf and the drop target at the top of the screen. Text and icons stay at full opacity.&lt;/p&gt;&lt;p&gt;Read announcements in About. You can reopen a notice after closing it. Check for updates there and read the notes for your installed version offline.&lt;/p&gt;&lt;p&gt;Replacing a ZIP now keeps the previous archive until compression succeeds. If some files cannot be moved, the shelf reports which ones failed and selects them for retry.&lt;/p&gt;</description>
+            <sparkle:version>8</sparkle:version>
+            <sparkle:shortVersionString>1.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://github.com/changmax9/hydrogen/releases/download/v1.0/Hydrogen-1.0-arm64.dmg" length="3987210" type="application/octet-stream" sparkle:edSignature="eJJAsOLUGu7ygy/cxkCTcQb/sB1ARCIqwvNFJN3UCdkqCsmfIh6OhK3quZBFFYkLjnN9BxpozS1lmmqM3rx/Dw==" />
+        </item>
         <item>
             <title>MDrop 0.2.3</title>
             <pubDate>Fri, 03 Jul 2026 07:41:07 +0000</pubDate>
-            <description><![CDATA[
-                <h2>MDrop 0.2.3</h2>
-                <ul>
-                    <li>Shows the selected files in Finder without leaving the floating Shelf in front.</li>
-                    <li>Applies the fix to the detail tile, list double-click, and compact Shelf menu.</li>
-                    <li>Runs the filename marquee only while hovered, eliminating its idle CPU usage.</li>
-                    <li>Keeps the Shelf data available for reopening from the menu bar.</li>
-                </ul>
-            ]]></description>
+            <description>
+                &lt;h2&gt;MDrop 0.2.3&lt;/h2&gt;
+                &lt;ul&gt;
+                    &lt;li&gt;Shows the selected files in Finder without leaving the floating Shelf in front.&lt;/li&gt;
+                    &lt;li&gt;Applies the fix to the detail tile, list double-click, and compact Shelf menu.&lt;/li&gt;
+                    &lt;li&gt;Runs the filename marquee only while hovered, eliminating its idle CPU usage.&lt;/li&gt;
+                    &lt;li&gt;Keeps the Shelf data available for reopening from the menu bar.&lt;/li&gt;
+                &lt;/ul&gt;
+            </description>
             <sparkle:version>5</sparkle:version>
             <sparkle:shortVersionString>0.2.3</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
-            <enclosure
-                url="https://github.com/changmax9/MDrop/releases/download/v0.2.3/MDrop-0.2.3-arm64.dmg"
-                length="3130602"
-                type="application/octet-stream"
-                sparkle:edSignature="u+SlATZ9MTOgugK4/dH9I+ptIWV9WbBuSsKATMKHVlQPSPmYrbR5InIhLNJN4icJ5HCLlwtYNZFu65UNPpMxCw=="
-            />
+            <enclosure url="https://github.com/changmax9/MDrop/releases/download/v0.2.3/MDrop-0.2.3-arm64.dmg" length="3130602" type="application/octet-stream" sparkle:edSignature="u+SlATZ9MTOgugK4/dH9I+ptIWV9WbBuSsKATMKHVlQPSPmYrbR5InIhLNJN4icJ5HCLlwtYNZFu65UNPpMxCw==" />
         </item>
         <item>
             <title>MDrop 0.2.2</title>
             <pubDate>Thu, 02 Jul 2026 18:14:36 +0000</pubDate>
-            <description><![CDATA[
-                <h2>MDrop 0.2.2</h2>
-                <ul>
-                    <li>Restores the continuous Liquid Glass compact/detail morph and synchronized content crossfade.</li>
-                    <li>Fixes the menu-bar Folded M rendering as a filled square.</li>
-                    <li>Preserves the monotonic opening settle and clear document previews.</li>
-                </ul>
-            ]]></description>
+            <description>
+                &lt;h2&gt;MDrop 0.2.2&lt;/h2&gt;
+                &lt;ul&gt;
+                    &lt;li&gt;Restores the continuous Liquid Glass compact/detail morph and synchronized content crossfade.&lt;/li&gt;
+                    &lt;li&gt;Fixes the menu-bar Folded M rendering as a filled square.&lt;/li&gt;
+                    &lt;li&gt;Preserves the monotonic opening settle and clear document previews.&lt;/li&gt;
+                &lt;/ul&gt;
+            </description>
             <sparkle:version>4</sparkle:version>
             <sparkle:shortVersionString>0.2.2</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
-            <enclosure
-                url="https://github.com/changmax9/MDrop/releases/download/v0.2.2/MDrop-0.2.2-arm64.dmg"
-                length="3128940"
-                type="application/octet-stream"
-                sparkle:edSignature="5swtqgjR08YaRrR38qaaj6v7pRyol0HUBPxnGFFC2mPFpkTD2QgOW9fy03KVOcw0rQDcC+W9tfYLmcREce/gDQ=="
-            />
+            <enclosure url="https://github.com/changmax9/MDrop/releases/download/v0.2.2/MDrop-0.2.2-arm64.dmg" length="3128940" type="application/octet-stream" sparkle:edSignature="5swtqgjR08YaRrR38qaaj6v7pRyol0HUBPxnGFFC2mPFpkTD2QgOW9fy03KVOcw0rQDcC+W9tfYLmcREce/gDQ==" />
         </item>
         <item>
             <title>MDrop 0.2.1</title>
             <pubDate>Thu, 02 Jul 2026 11:19:29 +0000</pubDate>
-            <description><![CDATA[
-                <h2>MDrop 0.2.1</h2>
-                <ul>
-                    <li>Removes blank frames while opening or expanding a Shelf.</li>
-                    <li>Replaces the overshooting entrance spring with a smooth monotonic settle.</li>
-                    <li>Preserves the reference-matched Liquid Glass grid/list control.</li>
-                </ul>
-            ]]></description>
+            <description>
+                &lt;h2&gt;MDrop 0.2.1&lt;/h2&gt;
+                &lt;ul&gt;
+                    &lt;li&gt;Removes blank frames while opening or expanding a Shelf.&lt;/li&gt;
+                    &lt;li&gt;Replaces the overshooting entrance spring with a smooth monotonic settle.&lt;/li&gt;
+                    &lt;li&gt;Preserves the reference-matched Liquid Glass grid/list control.&lt;/li&gt;
+                &lt;/ul&gt;
+            </description>
             <sparkle:version>3</sparkle:version>
             <sparkle:shortVersionString>0.2.1</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
-            <enclosure
-                url="https://github.com/changmax9/MDrop/releases/download/v0.2.1/MDrop-0.2.1-arm64.dmg"
-                length="3127669"
-                type="application/octet-stream"
-                sparkle:edSignature="mcQudWBTd8/LzIHjDXOqImva5CfiFOP0L+aY9g981D6DGFqYdKC+YMR5q69cw/eh9/kgBO2djwL7W44gyJG3Bg=="
-            />
+            <enclosure url="https://github.com/changmax9/MDrop/releases/download/v0.2.1/MDrop-0.2.1-arm64.dmg" length="3127669" type="application/octet-stream" sparkle:edSignature="mcQudWBTd8/LzIHjDXOqImva5CfiFOP0L+aY9g981D6DGFqYdKC+YMR5q69cw/eh9/kgBO2djwL7W44gyJG3Bg==" />
         </item>
         <item>
             <title>MDrop 0.2.0</title>
             <pubDate>Thu, 02 Jul 2026 07:35:00 +0000</pubDate>
-            <description><![CDATA[
-                <h2>MDrop 0.2.0</h2>
-                <ul>
-                    <li>Reference-matched Liquid Glass view-mode motion.</li>
-                    <li>Immediate global switching across eight languages.</li>
-                    <li>Polished settings, Folded M branding, and Sparkle updates.</li>
-                </ul>
-            ]]></description>
+            <description>
+                &lt;h2&gt;MDrop 0.2.0&lt;/h2&gt;
+                &lt;ul&gt;
+                    &lt;li&gt;Reference-matched Liquid Glass view-mode motion.&lt;/li&gt;
+                    &lt;li&gt;Immediate global switching across eight languages.&lt;/li&gt;
+                    &lt;li&gt;Polished settings, Folded M branding, and Sparkle updates.&lt;/li&gt;
+                &lt;/ul&gt;
+            </description>
             <sparkle:version>2</sparkle:version>
             <sparkle:shortVersionString>0.2.0</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
-            <enclosure
-                url="https://github.com/changmax9/MDrop/releases/download/v0.2.0/MDrop-0.2.0-arm64.dmg"
-                length="3134049"
-                type="application/octet-stream"
-                sparkle:edSignature="tMmr9uruLVGT/JGttte486HePHMfozVv0XTp4XtNfGYXe8Mi4aNjRq7dE9n+TcyR7R5e+sNbFG7xPwxcm0mJDw=="
-            />
+            <enclosure url="https://github.com/changmax9/MDrop/releases/download/v0.2.0/MDrop-0.2.0-arm64.dmg" length="3134049" type="application/octet-stream" sparkle:edSignature="tMmr9uruLVGT/JGttte486HePHMfozVv0XTp4XtNfGYXe8Mi4aNjRq7dE9n+TcyR7R5e+sNbFG7xPwxcm0mJDw==" />
         </item>
     </channel>
 </rss>
