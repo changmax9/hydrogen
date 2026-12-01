@@ -1,4 +1,4 @@
-# MDrop Shelf Glass, Drag, and Marquee Design
+# Hydrogen Shelf Glass, Drag, and Marquee Design
 
 ## Goal
 
@@ -72,7 +72,7 @@ adaptive light/dark controls without regressing file drag-out.
 - The surface animation takes 420 ms using a highly responsive, damped spring.
   Controls and item content fade and scale from 96% beginning
   90 ms after the surface starts, then settle without a second bounce.
-- Newly created shelves use this entrance. Shelves restored when MDrop launches
+- Newly created shelves use this entrance. Shelves restored when Hydrogen launches
   appear immediately so relaunching never produces a burst of animations.
 - Reduce Motion replaces the jelly expansion with a 160 ms opacity transition.
 

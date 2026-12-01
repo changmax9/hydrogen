@@ -1,8 +1,8 @@
-# MDrop Polish, Localization, Updates, and Release Design
+# Hydrogen Polish, Localization, Updates, and Release Design
 
 ## Goal
 
-Ship MDrop 0.2.0 with the reference top-bar Liquid Glass animation, a polished
+Ship Hydrogen 0.2.0 with the reference top-bar Liquid Glass animation, a polished
 settings window, complete runtime localization in eight languages, a Folded M
 application and menu-bar identity, Sparkle updates, regression coverage, and a
 GitHub DMG release.
@@ -63,7 +63,7 @@ General contains language, launch-at-login, Dock visibility, file-reference
 behavior, default drag behavior, and detail auto-close. The remaining existing
 preferences stay available in the closest matching section.
 
-Privacy & Legal states that MDrop is local-first, has no account, cloud upload,
+Privacy & Legal states that Hydrogen is local-first, has no account, cloud upload,
 or telemetry, and stores references to original files. Its disclaimer explains
 that move, delete, overwrite, script, and automation actions can change original
 files; users should keep backups; and the software is provided as-is.
@@ -122,7 +122,7 @@ Integrate Sparkle 2.9.2 through Swift Package Manager and use
 
 - The app exposes Check for Updates in the menu-bar menu and About settings.
 - The automatic-check and automatic-download controls bind directly to
-  Sparkle's updater preferences; MDrop does not create duplicate defaults.
+  Sparkle's updater preferences; Hydrogen does not create duplicate defaults.
 - The feed uses HTTPS and points to the repository's raw `appcast.xml`.
 - `CFBundleVersion` increases monotonically and
   `CFBundleShortVersionString` is 0.2.0.
@@ -134,7 +134,7 @@ Integrate Sparkle 2.9.2 through Swift Package Manager and use
 - Sparkle.framework and its helpers are embedded and signed as nested code in
   both Xcode and SwiftPM fallback packaging paths.
 
-MDrop currently has an Apple Development identity but no Developer ID
+Hydrogen currently has an Apple Development identity but no Developer ID
 Application identity. Version 0.2.0 is therefore distributed as an ad-hoc
 signed, unnotarized arm64 build with an explicit Gatekeeper note. Sparkle's
 EdDSA signature still authenticates the update archive. A future Developer ID
@@ -164,7 +164,7 @@ preserved and verified rather than overwritten.
 
 ## GitHub Release
 
-Publish the complete current product to a public `changmax9/MDrop` repository.
+Publish the complete current product to a public `changmax9/hydrogen` repository.
 Push the implementation branch as the repository's `main` branch, tag the
 verified build `v0.2.0`, and create a non-draft GitHub Release containing:
 

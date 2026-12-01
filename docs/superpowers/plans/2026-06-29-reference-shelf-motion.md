@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Match the supplied Dropover recording’s empty Shelf size and fast shake appearance, then give MDrop’s large-to-compact morph, hover chrome, stack, and close transitions one coherent motion profile.
+**Goal:** Match the supplied Dropover recording’s empty Shelf size and fast shake appearance, then give Hydrogen’s large-to-compact morph, hover chrome, stack, and close transitions one coherent motion profile.
 
 **Architecture:** Put measured geometry and timing values in a pure `MDropCore` profile so they are unit-testable. `ShelfPanelController` owns real `NSPanel` frame and close animations; `ShelfView` and its empty/compact children own content opacity, hover chrome, and stack transitions. The existing shelf records, drag ingestion, and action system remain unchanged.
 
@@ -194,7 +194,7 @@ Run:
 swift build
 ```
 
-Expected: MDrop builds without warnings.
+Expected: Hydrogen builds without warnings.
 
 - [ ] **Step 5: Commit**
 
@@ -242,7 +242,7 @@ private func resize(to size: NSSize) {
 ```
 
 Add `import QuartzCore` and a controller-local `reduceMotion` computed property
-that combines MDrop’s preference with the system setting.
+that combines Hydrogen’s preference with the system setting.
 
 - [ ] **Step 3: Animate close before coordinator removal**
 

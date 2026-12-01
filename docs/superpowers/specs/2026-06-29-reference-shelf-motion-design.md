@@ -4,7 +4,7 @@
 
 Match the supplied 29 June screen recording for the shake-created empty Shelf,
 then preserve the existing compact stacked-file presentation after a drop.
-MDrop remains a permanently complete local app with no Pro tier, trial,
+Hydrogen remains a permanently complete local app with no Pro tier, trial,
 countdown, upgrade prompt, or feature gating.
 
 ## Measured Reference Geometry
@@ -12,7 +12,7 @@ countdown, upgrade prompt, or feature gating.
 The source recording is 4096×2702 Retina pixels. A stable empty Shelf occupies
 approximately 725×758 pixels, or 362×379 points at 2× scale.
 
-MDrop keeps its existing 10-point transparent perimeter for shadows, so the
+Hydrogen keeps its existing 10-point transparent perimeter for shadows, so the
 empty panel becomes 382×400 points. The visible glass body is therefore
 approximately 362×380 points. The empty glass corner radius becomes 36 points,
 and the centered label uses a 15-point rounded medium font.
@@ -25,7 +25,7 @@ compact references already establish that size.
 ### Shake appearance
 
 The reference Shelf is absent at 1.303 seconds and fully visible at 1.322
-seconds. Geometry must therefore be final on the first presented frame. MDrop
+seconds. Geometry must therefore be final on the first presented frame. Hydrogen
 must not animate the panel from a tiny rectangle or use a slow utility-window
 zoom.
 
@@ -71,7 +71,7 @@ the empty state.
 
 ## Free Edition Policy
 
-MDrop exposes the same complete action set to every user. The product contains
+Hydrogen exposes the same complete action set to every user. The product contains
 no:
 
 - Pro or premium tier;
@@ -82,7 +82,7 @@ no:
 - account requirement.
 
 Developer ID signing or notarization is a distribution trust requirement only
-and must never be described as a paid MDrop feature.
+and must never be described as a paid Hydrogen feature.
 
 ## Verification
 

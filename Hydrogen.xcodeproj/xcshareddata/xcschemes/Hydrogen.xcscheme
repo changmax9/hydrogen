@@ -17,7 +17,7 @@
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "A10000000000000000000030"
                BuildableName = "Hydrogen.app"
-               BlueprintName = "MDrop"
+               BlueprintName = "Hydrogen"
                ReferencedContainer = "container:Hydrogen.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
@@ -57,7 +57,7 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "A10000000000000000000030"
             BuildableName = "Hydrogen.app"
-            BlueprintName = "MDrop"
+            BlueprintName = "Hydrogen"
             ReferencedContainer = "container:Hydrogen.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
@@ -73,7 +73,7 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "A10000000000000000000030"
             BuildableName = "Hydrogen.app"
-            BlueprintName = "MDrop"
+            BlueprintName = "Hydrogen"
             ReferencedContainer = "container:Hydrogen.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>

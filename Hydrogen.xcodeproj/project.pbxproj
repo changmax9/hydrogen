@@ -127,9 +127,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		A10000000000000000000030 /* MDrop */ = {
+		A10000000000000000000030 /* Hydrogen */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = A10000000000000000000070 /* Build configuration list for PBXNativeTarget "MDrop" */;
+			buildConfigurationList = A10000000000000000000070 /* Build configuration list for PBXNativeTarget "Hydrogen" */;
 			buildPhases = (
 				A10000000000000000000050 /* Sources */,
 				A10000000000000000000040 /* Frameworks */,
@@ -145,7 +145,7 @@
 				A10000000000000000000012 /* MDropApp */,
 				A10000000000000000000014 /* Resources */,
 			);
-			name = MDrop;
+			name = Hydrogen;
 			packageProductDependencies = (
 				A20000000000000000000004 /* Sparkle */,
 			);
@@ -219,7 +219,7 @@
 					};
 				};
 			};
-			buildConfigurationList = A10000000000000000000072 /* Build configuration list for PBXProject "MDrop" */;
+			buildConfigurationList = A10000000000000000000072 /* Build configuration list for PBXProject "Hydrogen" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -243,7 +243,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				A10000000000000000000030 /* MDrop */,
+				A10000000000000000000030 /* Hydrogen */,
 				A10000000000000000000031 /* MDropCore */,
 				A10000000000000000000032 /* MDropCoreTests */,
 			);
@@ -491,7 +491,7 @@
 /* End XCSwiftPackageProductDependency section */
 
 /* Begin XCConfigurationList section */
-		A10000000000000000000070 /* Build configuration list for PBXNativeTarget "MDrop" */ = {
+		A10000000000000000000070 /* Build configuration list for PBXNativeTarget "Hydrogen" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				A10000000000000000000080 /* Debug */,
@@ -509,7 +509,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		A10000000000000000000072 /* Build configuration list for PBXProject "MDrop" */ = {
+		A10000000000000000000072 /* Build configuration list for PBXProject "Hydrogen" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				A10000000000000000000084 /* Debug */,

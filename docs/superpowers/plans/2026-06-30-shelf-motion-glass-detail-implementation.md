@@ -466,6 +466,6 @@ Record the exact SHA-256.
 
 - [ ] **Step 4: Launch the final bundle**
 
-Quit any prior MDrop process and open
+Quit any prior Hydrogen process and open
 `/Users/maxchang/Documents/MDrop/dist/release/MDrop.app`. Verify the menu-bar
 item appears and a Finder shake creates the final animated Shelf.

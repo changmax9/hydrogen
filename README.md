@@ -68,8 +68,7 @@ Example Alfred and Raycast scripts are in `Integrations`.
 
 The app is branded as Hydrogen. Internal module names, the bundle identifier, and
 the existing Application Support folder retain their original identifiers so
-preferences, shelf history, and system permissions continue to work. Legacy
-`alto://` and `mdrop://` links remain supported.
+preferences, shelf history, and system permissions continue to work. Links created by earlier versions continue to open the same shelves.
 
 ## Working with AI coding tools
 

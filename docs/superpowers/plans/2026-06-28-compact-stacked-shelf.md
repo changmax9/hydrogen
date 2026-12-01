@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Rebuild MDrop’s populated compact Shelf as the supplied small vertical dark-glass card, with real thumbnails, a rotated multi-file stack, filename/count capsule, and a complete native action menu.
+**Goal:** Rebuild Hydrogen’s populated compact Shelf as the supplied small vertical dark-glass card, with real thumbnails, a rotated multi-file stack, filename/count capsule, and a complete native action menu.
 
 **Architecture:** Keep `ShelfRecord` and the AppKit `NSPanel` lifecycle unchanged. Add pure layout/cache-key models to `MDropCore`, an app-scoped Quick Look thumbnail service, and focused SwiftUI views for the compact stack and menu. `ShelfPanelController` remains the owner of panel sizing, Quick Look, and drop ingestion.
 
@@ -275,7 +275,7 @@ swift test --filter ThumbnailCacheKeyTests
 swift build
 ```
 
-Expected: tests pass and MDrop builds without warnings.
+Expected: tests pass and Hydrogen builds without warnings.
 
 - [ ] **Step 7: Commit**
 
@@ -329,7 +329,7 @@ Render only `store.shelf.items.suffix(3)` and pair items with
 ```
 
 Use `.snappy` when motion is enabled and `.linear(duration: 0.12)` when either
-MDrop or the system Reduce Motion setting is enabled.
+Hydrogen or the system Reduce Motion setting is enabled.
 
 - [ ] **Step 3: Implement filename/count labels**
 

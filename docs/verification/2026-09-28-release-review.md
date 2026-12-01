@@ -1,4 +1,4 @@
-# MDrop 0.3.0 release review
+# Hydrogen 0.3.0 release review
 
 Reviewed the pending Shelf interaction/settings work and file-action paths. Fixed unchanged-name rename adding a numeric suffix, ZIP text/link filename collisions replacing staged files, and repeated action dispatch while an operation is already active. Added real filesystem regression cases for rename and archive contents while preserving the existing test suite.
 

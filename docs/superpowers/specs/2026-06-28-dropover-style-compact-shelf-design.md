@@ -1,10 +1,10 @@
-# MDrop Dropover-Style Compact Shelf Design
+# Hydrogen Dropover-Style Compact Shelf Design
 
 ## Goal
 
-Replace MDrop's current horizontal compact Shelf with the compact vertical
+Replace Hydrogen's current horizontal compact Shelf with the compact vertical
 presentation shown in the supplied screenshots and screen recording. Preserve
-MDrop branding, native Liquid Glass, local-only behavior, shake activation,
+Hydrogen branding, native Liquid Glass, local-only behavior, shake activation,
 drag-and-drop, accessibility, and the existing action engine.
 
 ## Presentation States
